@@ -1,0 +1,162 @@
+id	set	condition	text
+v01	fit	Vitiligo	میری جلد پر سفید داغ بن گئے ہیں جو آہستہ آہستہ پھیل رہے ہیں۔
+v02	fit	Vitiligo	ہاتھوں اور انگلیوں پر سفید دھبے ہیں، ان میں خارش نہیں ہوتی۔
+v03	fit	Vitiligo	ہونٹوں کے کنارے پر سفید نشان بن گیا ہے۔
+v04	fit	Vitiligo	آنکھوں کے گرد جلد سفید ہو گئی ہے۔
+v05	fit	Vitiligo	داغ والی جگہ کے بال بھی سفید ہو گئے ہیں۔
+v06	fit	Vitiligo	میرے والد کو بھی ایسے سفید داغ تھے۔
+v07	fit	Vitiligo	دھوپ میں سفید داغ والی جگہ جلدی جل جاتی ہے۔
+v08	fit	Vitiligo	پاؤں پر سفید دھبے ہیں جو کچھ سالوں سے بڑھ رہے ہیں۔
+v09	fit	Vitiligo	سفید داغوں میں نہ درد ہے نہ خارش، بس رنگ سفید ہے۔
+v10	fit	Vitiligo	گھٹنوں پر دونوں طرف ایک جیسے سفید دھبے ہیں۔
+v11	fit	Vitiligo	چوٹ لگنے والی جگہ پر بعد میں سفید داغ بن گیا۔
+v12	fit	Vitiligo	میری گردن پر دودھ جیسے سفید نشان ہیں۔
+v13	test	Vitiligo	میری کلائی پر جلد کا رنگ اڑ گیا ہے اور وہ حصہ بالکل چٹا ہو گیا ہے۔
+v14	test	Vitiligo	چہرے پر کچھ جگہوں سے رنگت ختم ہو رہی ہے۔
+v15	test	Vitiligo	منہ کے آس پاس جلد پھیکی اور بے رنگ ہو گئی ہے۔
+v16	test	Vitiligo	جسم پر بے رنگ دھبے ہیں جو ہر سال تھوڑے بڑے ہو جاتے ہیں۔
+v17	test	Vitiligo	انگلیوں کے سروں پر جلد کی رنگت غائب ہو گئی ہے، کوئی تکلیف نہیں۔
+v18	test	Vitiligo	ان دھبوں کی جگہ پر اگنے والے بال بھی بے رنگ ہیں۔
+v19	test	Vitiligo	جلد پر چاک جیسے نشان ہیں جو پھیلتے جا رہے ہیں۔
+v20	test	Vitiligo	ہماری فیملی میں کئی لوگوں کی جلد پر ایسے رنگ اڑے دھبے ہیں۔
+m01	fit	Melasma	میرے گالوں پر بھورے دھبے ہیں جو ختم نہیں ہوتے۔
+m02	fit	Melasma	ماتھے پر گہرے بھورے نشان بن گئے ہیں۔
+m03	fit	Melasma	حمل کے بعد سے چہرے پر سیاہ دھبے آ گئے ہیں۔
+m04	fit	Melasma	دھوپ میں جانے سے چہرے کے دھبے اور گہرے ہو جاتے ہیں۔
+m05	fit	Melasma	اوپر والے ہونٹ کے اوپر بھورا سایہ بن گیا ہے۔
+m06	fit	Melasma	دونوں گالوں پر ایک جیسے کالے دھبے ہیں، خارش نہیں ہوتی۔
+m07	fit	Melasma	مانع حمل گولیاں شروع کرنے کے بعد چہرے پر دھبے آئے۔
+m08	fit	Melasma	ناک کے اوپر اور گالوں پر بھورے نشان ہیں۔
+m09	fit	Melasma	چہرے کی رنگت کچھ جگہوں پر گہری ہو گئی ہے۔
+m10	fit	Melasma	کریم لگانے سے بھی چہرے کے بھورے دھبے نہیں جاتے۔
+m11	fit	Melasma	گرمیوں میں چہرے کے دھبے زیادہ نمایاں ہو جاتے ہیں۔
+m12	fit	Melasma	میرے چہرے پر چھائیاں پڑ گئی ہیں۔
+m13	test	Melasma	رخساروں پر مٹیالے رنگ کے نشان ہیں جو سورج میں اور نمایاں ہوتے ہیں۔
+m14	test	Melasma	بچے کی پیدائش کے بعد میرا چہرہ جگہ جگہ سے سانولا ہو گیا۔
+m15	test	Melasma	پیشانی اور کنپٹیوں پر جلد کالی پڑ گئی ہے۔
+m16	test	Melasma	چہرے پر دھبے ہیں جیسے کسی نے رنگ لگا دیا ہو، درد یا خارش نہیں۔
+m17	test	Melasma	ہونٹ کے اوپر مونچھ کی طرح کالا نشان بن گیا ہے۔
+m18	test	Melasma	چہرے کی جلد دونوں طرف برابر سیاہی مائل ہو گئی ہے۔
+m19	test	Melasma	ہارمون کی دوائی کے بعد چہرے پر رنگت کے دھبے نکل آئے۔
+m20	test	Melasma	دھوپ سے بچوں تو چہرے کے کالے نشان کچھ ہلکے ہو جاتے ہیں۔
+p01	fit	Psoriasis	کہنیوں اور گھٹنوں پر موٹے لال دھبے ہیں جن پر سفید چھلکے ہیں۔
+p02	fit	Psoriasis	سر کی جلد پر موٹی پپڑیاں جمی ہوئی ہیں جو گرتی رہتی ہیں۔
+p03	fit	Psoriasis	جلد سے چاندی جیسے چھلکے اترتے ہیں۔
+p04	fit	Psoriasis	چھلکا اتارنے پر نیچے سے خون کے چھوٹے قطرے نکلتے ہیں۔
+p05	fit	Psoriasis	کمر کے نچلے حصے پر ابھرے ہوئے سرخ دھبے ہیں۔
+p06	fit	Psoriasis	ناخنوں میں چھوٹے چھوٹے گڑھے پڑ گئے ہیں اور جلد پر چھلکے دار دھبے ہیں۔
+p07	fit	Psoriasis	یہ دھبے کئی سال سے ہیں، کبھی کم کبھی زیادہ ہو جاتے ہیں۔
+p08	fit	Psoriasis	جوڑوں میں درد رہتا ہے اور جلد پر موٹے چھلکے والے نشان ہیں۔
+p09	fit	Psoriasis	سردیوں میں دھبے بڑھ جاتے ہیں اور ان پر سفید پرت جم جاتی ہے۔
+p10	fit	Psoriasis	ٹانگوں پر گول ابھرے ہوئے لال حصے ہیں جن پر سفید پرت ہے، تھوڑی خارش ہوتی ہے۔
+p11	fit	Psoriasis	میری ماں کو بھی جلد پر ایسی ہی موٹی سفید پپڑیاں تھیں۔
+p12	fit	Psoriasis	ٹینشن میں جلد کے موٹے دھبے زیادہ ہو جاتے ہیں۔
+p13	test	Psoriasis	کہنی پر جلد سخت اور اونچی ہو گئی ہے اور اس سے بھوسی جیسی سفیدی جھڑتی ہے۔
+p14	test	Psoriasis	بالوں کی جڑوں میں موٹی تہیں جمی ہیں جو کھرچنے سے اترتی ہیں۔
+p15	test	Psoriasis	جسم پر سرخ اور ابھرے ہوئے تختے سے بن گئے ہیں جن کے اوپر چمکدار سفید پرت ہے۔
+p16	test	Psoriasis	ناخن موٹے اور خراب ہو گئے ہیں اور ہاتھوں پر چھلکے دار جلد ہے۔
+p17	test	Psoriasis	پنڈلیوں پر بڑے بڑے سرخ حصے ہیں جن سے سفید ذرات گرتے ہیں۔
+p18	test	Psoriasis	دس سال سے یہ بیماری ہے، دوائی چھوڑوں تو پھر سے بڑھ جاتی ہے۔
+p19	test	Psoriasis	انگلیوں کے جوڑ سوجے ہوئے ہیں اور گھٹنوں پر سفید تہ والے دھبے ہیں۔
+p20	test	Psoriasis	جلد کی پرت اترنے کے بعد نیچے سے لال جگہ نکلتی ہے جس سے خون رستا ہے۔
+e01	fit	Eczema	مجھے بہت شدید خارش ہوتی ہے، خاص طور پر رات کو۔
+e02	fit	Eczema	کہنی کے اندر اور گھٹنوں کے پیچھے جلد خشک اور خارش والی ہے۔
+e03	fit	Eczema	میری جلد بہت خشک ہے اور جگہ جگہ سے پھٹ گئی ہے۔
+e04	fit	Eczema	خارش کرنے سے جلد موٹی اور کالی ہو گئی ہے۔
+e05	fit	Eczema	بچپن سے میری جلد پر خارش والے دانے نکلتے ہیں۔
+e06	fit	Eczema	مجھے دمہ بھی ہے اور جلد پر خشک خارش والے دھبے ہیں۔
+e07	fit	Eczema	سردیوں میں جلد کی خشکی اور خارش بہت بڑھ جاتی ہے۔
+e08	fit	Eczema	دانوں سے پانی رستا ہے اور پھر پپڑی جم جاتی ہے۔
+e09	fit	Eczema	بچے کے گالوں اور بازوؤں پر لال خارش والے دھبے ہیں۔
+e10	fit	Eczema	خارش کی وجہ سے رات کو نیند نہیں آتی۔
+e11	fit	Eczema	گردن اور کلائیوں پر جلد کھردری اور خارش والی ہو گئی ہے۔
+e12	fit	Eczema	گھر میں سب کو الرجی ہے اور مجھے جلد پر خارش رہتی ہے۔
+e13	test	Eczema	ساری رات کھجلی کرتا رہتا ہوں، جلد چھل جاتی ہے۔
+e14	test	Eczema	بازو کے موڑ پر جلد روکھی اور کھردری ہو گئی ہے اور کھجلی ہوتی ہے۔
+e15	test	Eczema	جسم کی جلد سوکھی رہتی ہے، تیل لگاؤں تو تھوڑا آرام آتا ہے۔
+e16	test	Eczema	میرے بیٹے کو ناک کی الرجی ہے اور اس کے ہاتھوں پر کھجلی والے سرخ نشان ہیں۔
+e17	test	Eczema	کھجانے سے جلد پر لکیریں اور موٹے سخت حصے بن گئے ہیں۔
+e18	test	Eczema	گھٹنوں کے پیچھے والی جگہ سے پیلا پانی نکلتا ہے اور بہت کھجلی ہوتی ہے۔
+e19	test	Eczema	ٹھنڈ کے موسم میں ہاتھوں کی جلد پھٹ جاتی ہے اور کھجلی بڑھ جاتی ہے۔
+e20	test	Eczema	جب سے یاد ہے، جلد پر کھجلی والی خشکی کا مسئلہ ہے۔
+t01	fit	Tinea	جلد پر گول دائرے جیسا لال نشان ہے جو باہر کی طرف پھیل رہا ہے۔
+t02	fit	Tinea	دائرے کا کنارہ لال اور ابھرا ہوا ہے اور درمیان سے صاف ہے۔
+t03	fit	Tinea	رانوں کے درمیان خارش والا لال دھبہ ہے۔
+t04	fit	Tinea	پسینہ آنے پر خارش بہت بڑھ جاتی ہے۔
+t05	fit	Tinea	کمر پر جہاں ازاربند باندھتا ہوں وہاں گول خارش والے نشان ہیں۔
+t06	fit	Tinea	گھر میں دوسروں کو بھی یہی خارش والے گول دھبے ہو گئے ہیں۔
+t07	fit	Tinea	کریم لگانے سے تھوڑا ٹھیک ہوا پھر دوبارہ پھیل گیا۔
+t08	fit	Tinea	گرمیوں میں یہ دھبے زیادہ پھیلتے ہیں۔
+t09	fit	Tinea	چھاتی کے نیچے لال خارش والا دھبہ ہے جس کا کنارہ واضح ہے۔
+t10	fit	Tinea	گردن پر سکے جیسے گول نشان ہیں جن میں خارش ہوتی ہے۔
+t11	fit	Tinea	پاؤں کی انگلیوں کے بیچ جلد گل گئی ہے اور خارش ہوتی ہے۔
+t12	fit	Tinea	یہ نشان ایک سے دو اور پھر کئی ہو گئے ہیں، ہر ایک گول ہے۔
+t13	test	Tinea	بغل میں ایک چھلا سا بن گیا ہے جس کی باہر والی لکیر سرخ ہے۔
+t14	test	Tinea	جانگھوں میں کھجلی والا داد ہے جو بڑھتا جا رہا ہے۔
+t15	test	Tinea	گرمی اور حبس میں کھجلی ناقابل برداشت ہو جاتی ہے، خاص طور پر کمر کے گرد۔
+t16	test	Tinea	بہن سے یہ بیماری مجھے بھی لگ گئی ہے، گول گول سرخ نشان ہیں۔
+t17	test	Tinea	اسٹیرائڈ والی ٹیوب لگائی تو نشان پھیکے ہوئے مگر پھر پہلے سے بڑے ہو گئے۔
+t18	test	Tinea	کولہوں پر انگوٹھی جیسے نشان ہیں، اندر سے جلد ٹھیک لگتی ہے۔
+t19	test	Tinea	جم میں گیلے کپڑے پہننے کے بعد سے جسم پر کھجلی والے گول دھبے ہیں۔
+t20	test	Tinea	چہرے پر ایک گول ابھرے کنارے والا نشان ہے جو آہستہ آہستہ بڑا ہو رہا ہے۔
+c01	fit	Contact Dermatitis	نیا صابن استعمال کرنے کے بعد ہاتھوں پر لالی اور جلن ہو گئی۔
+c02	fit	Contact Dermatitis	بالوں کو رنگ لگانے کے بعد ماتھے اور کانوں پر سوجن اور خارش ہو گئی۔
+c03	fit	Contact Dermatitis	گھڑی کے پٹے کے نیچے کلائی پر لال دھبہ بن گیا ہے۔
+c04	fit	Contact Dermatitis	مصنوعی زیور پہننے سے کانوں اور گردن پر دانے نکل آئے۔
+c05	fit	Contact Dermatitis	کپڑے دھونے والا پاؤڈر ہاتھ لگنے سے جلد جلنے لگتی ہے۔
+c06	fit	Contact Dermatitis	نئی کریم لگانے کے بعد چہرہ لال ہو گیا اور جلن ہونے لگی۔
+c07	fit	Contact Dermatitis	سیمنٹ کا کام کرتا ہوں، ہاتھوں کی جلد لال اور پھٹی ہوئی ہے۔
+c08	fit	Contact Dermatitis	جہاں چیز لگی صرف وہیں دانے اور چھالے ہیں۔
+c09	fit	Contact Dermatitis	وہ صابن چھوڑ دیا تو جلد کچھ دنوں میں ٹھیک ہو گئی۔
+c10	fit	Contact Dermatitis	ربڑ کے دستانے پہننے سے ہاتھوں پر خارش اور لالی ہوتی ہے۔
+c11	fit	Contact Dermatitis	پرفیوم لگانے والی جگہ پر گردن پر جلن والے لال نشان ہیں۔
+c12	fit	Contact Dermatitis	کسی پودے کو چھونے کے بعد بازو پر لکیر کی شکل میں چھالے بن گئے۔
+c13	test	Contact Dermatitis	بیلٹ کے بکل کے نیچے پیٹ پر چوکور سرخ نشان بن گیا ہے۔
+c14	test	Contact Dermatitis	مہندی لگوانے کے اگلے دن ہاتھ سوج گئے اور ان پر آبلے پڑ گئے۔
+c15	test	Contact Dermatitis	برتن دھونے والا مائع لگتے ہی انگلیاں چبھنے اور جلنے لگتی ہیں۔
+c16	test	Contact Dermatitis	نیا میک اپ لگایا تو آنکھوں کے گرد جلد سوج کر سرخ ہو گئی۔
+c17	test	Contact Dermatitis	نئی چپل پہننے سے پاؤں کے اوپر پٹی کی شکل میں سرخی ہو گئی ہے۔
+c18	test	Contact Dermatitis	نکل والی انگوٹھی کے نیچے انگلی پر دانے اور خارش ہے۔
+c19	test	Contact Dermatitis	فیکٹری میں کیمیکل چھونے کے بعد ہاتھوں پر جلن والی سرخی آ جاتی ہے، چھٹی کے دنوں میں ٹھیک رہتی ہے۔
+c20	test	Contact Dermatitis	نیا شیمپو استعمال کرنے سے گردن اور کانوں کے پیچھے جلد سرخ اور چبھنے والی ہو گئی۔
+s01	fit	Seborrheic Dermatitis	سر میں بہت زیادہ خشکی ہے جو کندھوں پر گرتی ہے۔
+s02	fit	Seborrheic Dermatitis	بھنوؤں اور ناک کے کناروں پر پیلی چکنی پپڑی جمی رہتی ہے۔
+s03	fit	Seborrheic Dermatitis	کانوں کے پیچھے جلد لال ہے اور اس پر چکنے چھلکے ہیں۔
+s04	fit	Seborrheic Dermatitis	داڑھی کے اندر جلد پر خشکی اور ہلکی خارش ہے۔
+s05	fit	Seborrheic Dermatitis	چہرہ بہت چکنا رہتا ہے اور ناک کے پاس پپڑیاں بنتی ہیں۔
+s06	fit	Seborrheic Dermatitis	ٹینشن میں سر کی خشکی اور چہرے کی لالی بڑھ جاتی ہے۔
+s07	fit	Seborrheic Dermatitis	بچے کے سر پر پیلی موٹی پپڑی جمی ہوئی ہے۔
+s08	fit	Seborrheic Dermatitis	سر کی جلد چکنی ہے اور پیلے رنگ کے چھلکے اترتے ہیں۔
+s09	fit	Seborrheic Dermatitis	خشکی والا شیمپو استعمال کرنے سے تھوڑا آرام آتا ہے۔
+s10	fit	Seborrheic Dermatitis	سینے کے درمیان لال دھبہ ہے جس پر چکنی پپڑی ہے۔
+s11	fit	Seborrheic Dermatitis	سردیوں میں بھنوؤں کی خشکی بڑھ جاتی ہے۔
+s12	fit	Seborrheic Dermatitis	پلکوں کے کناروں پر خشکی جمی رہتی ہے۔
+s13	test	Seborrheic Dermatitis	کنگھی کروں تو سر سے سفید پیلے ذرے برف کی طرح گرتے ہیں۔
+s14	test	Seborrheic Dermatitis	ماتھے پر بالوں کی لکیر کے پاس جلد پر تیل والی پرتیں ہیں۔
+s15	test	Seborrheic Dermatitis	ناک کے دونوں طرف کی سلوٹوں میں لالی اور چکنے چھلکے رہتے ہیں۔
+s16	test	Seborrheic Dermatitis	نومولود بچے کی کھوپڑی پر چکنا موٹا کھرنڈ ہے۔
+s17	test	Seborrheic Dermatitis	مونچھوں اور داڑھی کی جڑوں میں جلد اترتی رہتی ہے۔
+s18	test	Seborrheic Dermatitis	کان کے اندر اور پیچھے پیلی تیلی پپڑیاں بنتی ہیں۔
+s19	test	Seborrheic Dermatitis	سر میں کھجلی ہوتی ہے اور بالوں میں چکنا بورا جیسا مادہ جمع رہتا ہے۔
+s20	test	Seborrheic Dermatitis	بھووں کے بیچ میں جلد لال اور پرت دار رہتی ہے، تیل والی جلد ہے۔
+rv1	roman	Vitiligo	mere haathon par safed daagh hain jo barh rahe hain, kharish nahi hoti
+rv2	roman	Vitiligo	chehre ki rangat kuch jagah se khatam ho gayi hai
+rv3	roman	Vitiligo	honton ke paas jild bilkul safed ho gayi hai
+rm1	roman	Melasma	galon par bhooray dhabbay hain jo dhoop mein aur gehray ho jate hain
+rm2	roman	Melasma	delivery ke baad chehre par chaiyan par gayi hain
+rm3	roman	Melasma	mathay par kaalay nishaan hain, kharish nahi hoti
+rp1	roman	Psoriasis	kohniyon par moti safed papri wali laal jild hai
+rp2	roman	Psoriasis	sir mein moti tehein jami hain aur nakhun kharab ho gaye hain
+rp3	roman	Psoriasis	jild se chandi jaise chilkay utartay hain
+re1	roman	Eczema	raat ko bohat kharish hoti hai, jild bohat khushk hai
+re2	roman	Eczema	bazu ke mor par jild khurdari aur kharish wali hai
+re3	roman	Eczema	bachay ko dama hai aur jild par khujli walay daanay hain
+rt1	roman	Tinea	raan mein gol laal nishaan hai jo phail raha hai
+rt2	roman	Tinea	paseenay se kharish barh jati hai, daad ho gaya hai
+rt3	roman	Tinea	kamar par angoothi jaisay nishaan hain, beech se saaf
+rc1	roman	Contact Dermatitis	naya sabun lagane ke baad haathon mein jalan aur lali hai
+rc2	roman	Contact Dermatitis	ghari ke strap ke neechay laal dhabba ban gaya hai
+rc3	roman	Contact Dermatitis	mehndi lagane se haath soj gaye aur chalay par gaye
+rs1	roman	Seborrheic Dermatitis	sir mein bohat khushki hai jo kandhon par girti hai
+rs2	roman	Seborrheic Dermatitis	naak ke kinaron aur bhaon par peeli chikni papri hai
+rs3	roman	Seborrheic Dermatitis	kaanon ke peechay chiknay chilkay hain

@@ -174,7 +174,24 @@ Should return:
 ### 2. Test prediction directly
 ```powershell
 curl -X POST http://localhost:5001/predict -F "image=@path/to/test_skin_image.jpg"
+# with the patient's symptom description (Urdu, Roman Urdu or English):
+curl -X POST http://localhost:5001/predict -F "image=@path/to/test_skin_image.jpg" --form-string "symptom_text=جانگھوں میں کھجلی والا داد ہے"
 ```
+
+### Symptom text (December 2026)
+`/predict` takes an optional `symptom_text` form field. Express sends the case's saved text (typed, or the transcript
+of the voice note) at the inference step. When the text is non-empty and the text encoder is built
+(`python inference/build_text_encoder.py`; Docker does this at build time):
+
+- the photo checks (skin, blur, lesion gate, not-a-lesion, out-of-distribution) run on the image exactly as before;
+- the disease probabilities become `log p_image + 1.0 * (log p_text - log prior)` (`inference/symptom_fusion.py`);
+- the response adds `"text_used": true`, `"image_only": {top_condition, confidence_score, status, all_scores}` and
+  `"heatmap_condition"` (the Grad-CAM is for the photo's own top class). Without text the response is the photo-only
+  one with `"text_used": false`.
+
+Measured on 2,114 test images: photo only 75.4 %; with a handwritten Urdu description 79.8 %, English 81.0 %; with a
+vague description 73.6 %. Details and caveats: [TEXT_FUSION.md](TEXT_FUSION.md). The phone (offline) path stays
+photo-only.
 
 ### 3. End-to-end test
 1. Open http://localhost:5173

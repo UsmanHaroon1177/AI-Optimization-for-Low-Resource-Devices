@@ -26,7 +26,7 @@ services:
     build: ../inference
     restart: unless-stopped
     environment:
-      MODEL_PATH: ${MODEL_PATH:-./models/student_clean_res320_s2_notlesion_v2.onnx}
+      MODEL_PATH: ${MODEL_PATH:-./models/student_dualkd_eg2_v2_s2_notlesion.onnx}
       ASR_MODEL_PATH: ${ASR_MODEL_PATH:-./models/asr/whisper-small-urdu-onnx}
       INFERENCE_THREADS: ${INFERENCE_THREADS:-4}
     volumes:

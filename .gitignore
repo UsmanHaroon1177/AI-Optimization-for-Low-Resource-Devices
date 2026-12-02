@@ -1,5 +1,7 @@
 # Data - too large for GitHub
 data/raw/
+data/raw_downloads/
+data/symptom_text/generated/
 data/processed/
 
 # Secrets / environment (protect all env files, keep example)

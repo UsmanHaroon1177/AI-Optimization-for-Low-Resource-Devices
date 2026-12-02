@@ -87,10 +87,11 @@ Phones need HTTPS: service workers (offline PWA) and the microphone only work in
 | `POSTGRES_PASSWORD` | required | Used by both `db` and `api`. Changing it after the first boot needs an `ALTER USER` in Postgres. |
 | `JWT_SECRET` | required | ≥32 random characters. Rotating it logs everyone out. |
 | `JWT_EXPIRES_IN` | `30m` | Session length. |
-| `MODEL_PATH` | `./models/student_clean_res320_s2_notlesion_v2.onnx` | Student model inside the inference image (8 outputs: 7 diseases + "not a skin lesion"). The input size comes from the model. |
+| `MODEL_PATH` | `./models/student_dualkd_eg2_v2_s2_notlesion.onnx` | Student model inside the inference image (8 outputs: 7 diseases + "not a skin lesion"). The input size comes from the model. |
 | `ASR_MODEL_PATH` | `./models/asr/whisper-small-urdu-onnx` | Only this Whisper is copied into the image (see `inference/.dockerignore`). |
 | `INFERENCE_THREADS` | `4` | ONNX Runtime threads per model. Set to the number of physical cores you can spare. |
-| `INFERENCE_MEM_LIMIT` | `4g` | Hard cap on the inference container. A 0.87 GB peak was measured natively; re-measure in Docker before lowering it. |
+| `INFERENCE_MEM_LIMIT` | `4g` | Hard cap on the inference container. A 0.87 GB peak was measured natively before the symptom-text encoder (it adds the 242 MB encoder; 0.72 GB working set idle with everything loaded); re-measure in Docker before lowering it. |
+| `SYMPTOM_FUSION` | `1` | `0` makes `/predict` ignore symptom text (photo only), e.g. to roll the text fusion back without a rebuild. |
 | `INFERENCE_TIMEOUT_MS` | `60000` | API → inference timeout. CPU Whisper on a long voice note can take tens of seconds. |
 
 ## Operating it
@@ -113,8 +114,15 @@ Migrations in `server/migrations/` only run automatically on an **empty** databa
 an existing deployment, apply it by hand:
 
 ```bash
-docker compose exec -T db psql -U skinsense -d skinsense < ../server/migrations/005_whatever.sql
+docker compose exec -T db psql -U skinsense -d skinsense < ../server/migrations/005_symptom_text_fusion.sql
 ```
+
+Migration 005 (December 2026) adds the photo-only result and a `text_used` flag to `predictions`; the API needs it
+before it can store a screening.
+
+**Building the inference image needs internet access:** the symptom-text encoder (EmbeddingGemma 2, 8-bit, English +
+Urdu vocabulary) is downloaded from Hugging Face at a pinned revision and trimmed during `docker compose build`
+(`inference/Dockerfile`, stage 1), so it is not in Git.
 
 **Backups:**
 

@@ -1,12 +1,12 @@
 """
 Prepares the models server.py serves, all on ONNX Runtime (needs requirements-dev.txt; the service itself never needs PyTorch):
   models/lesion_gate.onnx                                exported here from lesion_gate.pth; holds its threshold as metadata
-  models/student_clean_res320_s2_notlesion_v2.onnx       copied from the PWA's folder (see export_mobile.py)
+  models/student_dualkd_eg2_v2_s2_notlesion.onnx         copied from the PWA's folder (see export_mobile.py)
   models/asr/whisper-small-urdu-onnx/                    copied from the PWA's folder (see WEEKEND_REPORT.md section 10)
 
 The server and the phone run byte-identical student and Whisper files, so Git LFS stores each only once.
 
-Usage:  python export_server.py [--skin-dir skin-v5] [--whisper-dir whisper-small-ur-v1]
+Usage:  python export_server.py [--skin-dir skin-v6] [--whisper-dir whisper-small-ur-v1]
 """
 import argparse
 import os
@@ -66,7 +66,7 @@ def export_gate():
 
 def copy_from_pwa(skin_dir, whisper_dir):
     shutil.copyfile(os.path.join(PWA_MODELS, skin_dir, "student.onnx"),
-                    os.path.join(OUT, "student_clean_res320_s2_notlesion_v2.onnx"))
+                    os.path.join(OUT, "student_dualkd_eg2_v2_s2_notlesion.onnx"))
     src = os.path.join(PWA_MODELS, whisper_dir)
     dst = os.path.join(OUT, "asr", "whisper-small-urdu-onnx")
     os.makedirs(dst, exist_ok=True)
@@ -79,7 +79,7 @@ def copy_from_pwa(skin_dir, whisper_dir):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--skin-dir", default="skin-v5")
+    ap.add_argument("--skin-dir", default="skin-v6")
     ap.add_argument("--whisper-dir", default="whisper-small-ur-v1")
     args = ap.parse_args()
     export_gate()

@@ -292,6 +292,7 @@ describe('POST /api/screening/:caseId/inference', () => {
     db.query
       .mockResolvedValueOnce({ rows: [{ case_id: CASE_ID, patient_id: 10, image_id: 1 }] }) // ownership check
       .mockResolvedValueOnce({ rows: [{ file_path: '/nonexistent/test_image.jpg' }] }) // image lookup
+      .mockResolvedValueOnce({ rows: [] }) // symptom text lookup: none
       .mockResolvedValueOnce({ rows: [{ prediction_id: 55 }] }) // insert prediction
       .mockResolvedValueOnce({ rows: [] }) // device telemetry insert
       .mockResolvedValueOnce({ rows: [] }); // update case
@@ -652,7 +653,8 @@ describe('Production inference failure', () => {
       });
       prodDb.query
         .mockResolvedValueOnce({ rows: [{ case_id: CASE_ID, patient_id: 10, image_id: 1 }] }) // ownership
-        .mockResolvedValueOnce({ rows: [{ file_path: '/nonexistent/test_image.jpg' }] }); // image lookup
+        .mockResolvedValueOnce({ rows: [{ file_path: '/nonexistent/test_image.jpg' }] }) // image lookup
+        .mockResolvedValueOnce({ rows: [] }); // symptom text lookup: none
 
       const res = await request(prodApp)
         .post(`/api/screening/${CASE_ID}/inference`)
@@ -664,5 +666,82 @@ describe('Production inference failure', () => {
     } finally {
       process.env.NODE_ENV = prev;
     }
+  });
+});
+
+describe('Symptom text sent with the photo', () => {
+  const os = require('os');
+  const path = require('path');
+  const fs = require('fs');
+
+  // The inference service is replaced by a fake fetch that reads the multipart body the controller sends.
+  async function runWithFakeInference(transcript, respond) {
+    let received = '';
+    const fakeFetch = async (url, opts) => {
+      received = await new Promise((resolve, reject) => {
+        const chunks = [];
+        opts.body.on('data', (c) => chunks.push(Buffer.isBuffer(c) ? c : Buffer.from(String(c))));
+        opts.body.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+        opts.body.on('error', reject);
+        opts.body.resume();
+      });
+      return { ok: true, json: async () => respond };
+    };
+    const imagePath = path.join(os.tmpdir(), `skinsense-fusion-${Date.now()}.jpg`);
+    fs.writeFileSync(imagePath, MINIMAL_JPEG);
+    try {
+      let isoApp;
+      let isoDb;
+      jest.isolateModules(() => {
+        jest.doMock('../src/utils/httpFetch', () => fakeFetch);
+        isoApp = require('../src/app');
+        isoDb = require('../src/models/db');
+      });
+      isoDb.query
+        .mockResolvedValueOnce({ rows: [{ case_id: CASE_ID, patient_id: 10, image_id: 1 }] }) // ownership
+        .mockResolvedValueOnce({ rows: [{ file_path: imagePath }] }) // image lookup
+        .mockResolvedValueOnce({ rows: transcript === null ? [] : [{ transcript_text: transcript }] }) // symptom text
+        .mockResolvedValueOnce({ rows: [{ prediction_id: 91 }] }) // insert prediction
+        .mockResolvedValueOnce({ rows: [] }) // telemetry
+        .mockResolvedValueOnce({ rows: [] }); // update case
+      const res = await request(isoApp)
+        .post(`/api/screening/${CASE_ID}/inference`)
+        .set('Authorization', `Bearer ${PATIENT_TOKEN}`);
+      const insert = isoDb.query.mock.calls.filter(([sql]) => sql.includes('INSERT INTO predictions')).pop();
+      return { res, received, insert };
+    } finally {
+      jest.dontMock('../src/utils/httpFetch');
+      fs.unlinkSync(imagePath);
+    }
+  }
+  const scores = { Vitiligo: 0.1, Melasma: 0.1, Psoriasis: 0.1, Eczema: 0.1, Tinea: 0.4, 'Contact Dermatitis': 0.1,
+    'Seborrheic Dermatitis': 0.1 };
+
+  it('SUCCESS: sends the transcript and stores the combined and the photo-only result', async () => {
+    const { res, received, insert } = await runWithFakeInference('جانگھوں میں کھجلی والا داد ہے', {
+      model_version: 'mobilenetv3-large-dualkd-eg2-v2-notlesion-v5', top_condition: 'Tinea', confidence_score: 0.4,
+      status: 'classified', all_scores: scores, text_used: true,
+      image_only: { top_condition: 'Eczema', confidence_score: 0.35, status: 'classified', all_scores: scores },
+    });
+
+    expect(res.status).toBe(200);
+    expect(received).toContain('name="symptom_text"');
+    expect(received).toContain('جانگھوں میں کھجلی والا داد ہے');
+    expect(res.body.text_used).toBe(true);
+    const params = insert[1];
+    expect(params[1]).toBe('Tinea');
+    expect(params.slice(6, 9)).toEqual([true, 'Eczema', 0.35]);
+    expect(JSON.parse(params[9])).toEqual(scores);
+  });
+
+  it('SUCCESS: without symptom text sends no text field and stores a photo-only prediction', async () => {
+    const { res, received, insert } = await runWithFakeInference(null, {
+      model_version: 'mobilenetv3-large-dualkd-eg2-v2-notlesion-v5', top_condition: 'Eczema', confidence_score: 0.5,
+      status: 'classified', all_scores: scores, text_used: false,
+    });
+
+    expect(res.status).toBe(200);
+    expect(received).not.toContain('symptom_text');
+    expect(insert[1].slice(6, 10)).toEqual([false, null, null, null]);
   });
 });

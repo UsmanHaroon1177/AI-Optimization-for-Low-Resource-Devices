@@ -1,4 +1,4 @@
-# Only server.py, quality.py, whisper_onnx.py, requirements.txt and the served ONNX models go into the image.
+# Only the service's .py files, requirements.txt and the served models go into the image.
 **/__pycache__
 *.pyc
 .pytest_cache
@@ -23,3 +23,6 @@ Dockerfile
 models/*.pth
 models/asr/*
 !models/asr/whisper-small-urdu-onnx
+
+# Built inside the image (Dockerfile stage 1), not copied from a local build.
+models/text/embeddinggemma-2-en-ur

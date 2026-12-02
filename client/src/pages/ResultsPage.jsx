@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useScreening } from '../hooks/useScreening';
 import { getConfidenceColor } from '../utils/imageValidation';
+import SymptomFusionNote from '../components/common/SymptomFusionNote';
 import {
   MapPin,
   Plus,
@@ -181,6 +182,8 @@ export default function ResultsPage() {
             {t('results.lowConfidenceNote', { condition: data.top_condition })}
           </p>
         ) : null}
+
+        <SymptomFusionNote data={data} />
       </section>
 
       {/* ── Qualifier notices ── */}
@@ -227,7 +230,11 @@ export default function ResultsPage() {
                   onError={(e) => { e.target.style.display = 'none'; }}
                 />
               </div>
-              <p className="text-meta text-ink-600 mt-3 mb-0">{t('results.heatmapDesc')}</p>
+              <p className="text-meta text-ink-600 mt-3 mb-0">
+                {t('results.heatmapDesc')}
+                {data.text_used && data.image_only_condition && data.image_only_condition !== data.top_condition
+                  ? ` ${t('results.heatmapPhotoOnly', { condition: data.image_only_condition })}` : ''}
+              </p>
             </div>
           )}
         </section>

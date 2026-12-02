@@ -99,7 +99,7 @@ def signals(model, df, workers, img_size):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default=os.path.join(HERE, "models", "student_clean_res320_s2_notlesion_v2.pth"))
+    ap.add_argument("--model", default=os.path.join(HERE, "models", "student_dualkd_eg2_v2_s2_notlesion.pth"))
     ap.add_argument("--train-sample", type=int, default=2000, help="train.csv rows used to fit the Mahalanobis model")
     ap.add_argument("--test-limit", type=int, default=0, help="use only N rows of test.csv / val.csv (0 = all)")
     ap.add_argument("--workers", type=int, default=4)

@@ -1,0 +1,57 @@
+id	condition	text
+v13	Vitiligo	The skin on my wrist has lost its colour and that part has turned completely white.
+v14	Vitiligo	My face is losing its colour in a few places.
+v15	Vitiligo	The skin around my mouth has gone pale and colourless.
+v16	Vitiligo	There are colourless patches on my body that get a little bigger every year.
+v17	Vitiligo	The colour has gone from the skin on my fingertips, there is no pain.
+v18	Vitiligo	The hair growing on these patches is also white.
+v19	Vitiligo	There are chalk-like marks on my skin that keep spreading.
+v20	Vitiligo	Several people in our family have patches like this where the colour has gone.
+m13	Melasma	There are greyish-brown marks on my cheeks that get darker in the sun.
+m14	Melasma	After my baby was born my face became darker in patches.
+m15	Melasma	The skin on my forehead and temples has turned dark.
+m16	Melasma	There are patches on my face as if someone painted them on, no pain or itching.
+m17	Melasma	A dark mark like a moustache has appeared above my lip.
+m18	Melasma	The skin on both sides of my face has become evenly darker.
+m19	Melasma	Patches of colour appeared on my face after taking hormone medicine.
+m20	Melasma	When I stay out of the sun the dark marks on my face fade a little.
+p13	Psoriasis	The skin on my elbow has become hard and raised, and white flakes like bran fall off it.
+p14	Psoriasis	There are thick layers stuck at the roots of my hair that come off when I scratch.
+p15	Psoriasis	Red raised plaques have formed on my body with a shiny white scale on top.
+p16	Psoriasis	My nails have become thick and damaged and the skin on my hands is scaly.
+p17	Psoriasis	There are big red areas on my shins that shed white flakes.
+p18	Psoriasis	I have had this for ten years, it comes back worse whenever I stop the medicine.
+p19	Psoriasis	My finger joints are swollen and there are patches with white scale on my knees.
+p20	Psoriasis	When the scale comes off there is red skin underneath that bleeds.
+e13	Eczema	I keep scratching all night and the skin gets scraped raw.
+e14	Eczema	The skin in the bend of my arm has become dry and rough and it itches.
+e15	Eczema	My skin is always dry, putting oil on it helps a little.
+e16	Eczema	My son has a nasal allergy and has itchy red marks on his hands.
+e17	Eczema	From scratching, my skin has lines and thick hard areas.
+e18	Eczema	Yellow fluid oozes from behind my knees and it is very itchy.
+e19	Eczema	In cold weather the skin on my hands cracks and the itching gets worse.
+e20	Eczema	For as long as I can remember I have had itchy dry skin.
+t13	Tinea	A ring has formed in my armpit with a red outer edge.
+t14	Tinea	I have an itchy ringworm in my groin that keeps spreading.
+t15	Tinea	In the heat and humidity the itching becomes unbearable, especially around my waist.
+t16	Tinea	I caught this from my sister, there are round red marks.
+t17	Tinea	I put a steroid cream on and the marks faded but then came back bigger than before.
+t18	Tinea	There are ring-shaped marks on my buttocks, the skin inside looks normal.
+t19	Tinea	Since wearing damp clothes at the gym I have itchy round patches on my body.
+t20	Tinea	There is a round mark with a raised edge on my face that is slowly getting bigger.
+c13	Contact Dermatitis	A square red mark has formed on my belly under my belt buckle.
+c14	Contact Dermatitis	The day after getting henna my hands swelled up and blistered.
+c15	Contact Dermatitis	As soon as dishwashing liquid touches my fingers they sting and burn.
+c16	Contact Dermatitis	I used new make-up and the skin around my eyes became swollen and red.
+c17	Contact Dermatitis	Wearing new sandals left a red stripe across the top of my foot.
+c18	Contact Dermatitis	There are bumps and itching on my finger under a nickel ring.
+c19	Contact Dermatitis	After touching chemicals at the factory my hands get a burning redness, it is fine on my days off.
+c20	Contact Dermatitis	Since using a new shampoo the skin on my neck and behind my ears is red and stinging.
+s13	Seborrheic Dermatitis	When I comb my hair white-yellow flakes fall from my scalp like snow.
+s14	Seborrheic Dermatitis	There are oily scales on the skin near my hairline on my forehead.
+s15	Seborrheic Dermatitis	The folds on both sides of my nose stay red with greasy flakes.
+s16	Seborrheic Dermatitis	My newborn baby has a thick greasy crust on the scalp.
+s17	Seborrheic Dermatitis	The skin keeps peeling at the roots of my moustache and beard.
+s18	Seborrheic Dermatitis	Yellow greasy crusts form inside and behind my ears.
+s19	Seborrheic Dermatitis	My scalp itches and a greasy dandruff-like substance collects in my hair.
+s20	Seborrheic Dermatitis	The skin between my eyebrows stays red and flaky, I have oily skin.

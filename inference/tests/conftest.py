@@ -65,6 +65,7 @@ os.environ["MODEL_PATH"] = os.path.join(_tmp_dir, "fake_student.onnx")
 _write_fake_student(os.environ["MODEL_PATH"])
 os.environ["ASR_MODEL_PATH"] = "/nonexistent/asr"
 os.environ["LESION_GATE_PATH"] = "/nonexistent/lesion_gate.onnx"  # tests patch the gate in explicitly
+os.environ["TEXT_ENCODER_PATH"] = "/nonexistent/text_encoder"  # symptom-text tests patch in a fake encoder
 os.environ["HEATMAP_DIR"] = os.path.join(_tmp_dir, "heatmaps")
 os.environ.setdefault("INFERENCE_PORT", "5002")
 

@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useClinician } from '../../hooks/useClinician';
 import { getConfidenceColor } from '../../utils/imageValidation';
+import SymptomFusionNote from '../../components/common/SymptomFusionNote';
 import {
   ArrowLeft, Eye, EyeOff, User, FileText, Clock, CheckCircle2,
   AlertTriangle, XCircle, PenLine, ShieldAlert, AlertCircle, Mic, Type
@@ -204,6 +205,8 @@ export default function CaseReviewPage() {
           </div>
         </div>
 
+        <SymptomFusionNote data={data} />
+
         {data.inference_time_ms && (
           <div className="flex items-center gap-1.5 text-meta text-ink-500 mt-4">
             <Clock size={13} />
@@ -238,7 +241,11 @@ export default function CaseReviewPage() {
                   onError={(e) => { e.target.style.display = 'none'; }}
                 />
               </div>
-              <p className="text-meta text-ink-600 mt-3 mb-0">{t('results.heatmapDesc')}</p>
+              <p className="text-meta text-ink-600 mt-3 mb-0">
+                {t('results.heatmapDesc')}
+                {data.text_used && data.image_only_condition && data.image_only_condition !== data.top_condition
+                  ? ` ${t('results.heatmapPhotoOnly', { condition: data.image_only_condition })}` : ''}
+              </p>
             </div>
           )}
         </div>
