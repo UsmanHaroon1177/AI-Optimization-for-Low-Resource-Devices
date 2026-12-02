@@ -13,7 +13,7 @@ Every decision rule below was written down **before** the results it decides on
 |---|---|---|
 | Labels v2 (objective fixes only) | train 6,577 → 5,909, val 1,798 → 1,613, test 2,337 → 2,114 | yes (used for everything below) |
 | Student retrained with EmbeddingGemma 2 as an extra teacher | val 70.99 → **73.16 %**, test 74.08 → **75.40 %** (same v2 labels) | **yes**: new model `skin-v6` |
-| Symptom text fused with the image (4 designs) | no design met the ship criterion | **no**: `/predict` is unchanged |
+| Symptom text fused with the image (4 designs) | no design met the pre-registered ship criterion | **yes, by product decision** (section 5): D4 late fusion on the server |
 
 ## 1. Labels v2
 
@@ -136,6 +136,39 @@ the phone-photo domain where the image model is weakest (46 %).
   (`inference/models/student_dualkd_eg2_v2_s2_notlesion.onnx`), and `MODEL_VERSION` is
   `mobilenetv3-large-dualkd-eg2-v2-notlesion-v5`. Rolling back is `MODEL_PATH` + the two threshold environment variables.
 
+## 5. Symptom text shipped anyway: product decision (2026-12-02)
+The app asks patients to describe their symptoms, so the project owner decided that text they enter must count, even
+though no design met the pre-registered criterion. **D4 (late fusion)** ships on the server, because it is the only
+design that clearly uses the text (D1/D2 move less than 0.6 pt whatever the text says). Its settings are the ones
+chosen on validation (C 1.0, λ 1.0); nothing was re-tuned on test.
+
+What users get, measured on the 2,114 test images (`notebooks/export_symptom_head.py`; production ONNX encoder):
+
+| Text with the photo | Accuracy |
+|---|---|
+| none (photo only) | 75.40 % (unchanged) |
+| handwritten Urdu description | 79.75 % |
+| the same descriptions in English (not trained on English) | 81.03 % |
+| typical generated description (held-out wording) | 75.35 % |
+| vague description ("a rash that itches") | 73.56 % |
+| description of a different condition | 72.94 % |
+
+Known limits, stated plainly:
+- **It can make a result worse.** Vague text costs 1.8 pt and a wrong description 2.5 pt on average.
+- **The text model is a weak reader on its own**: with an undecided photo it names the right condition for 28.6 % of
+  the 56 Urdu and 44.6 % of the 56 English handwritten sentences (chance 14 %). It works as a nudge on the photo.
+- **It does not know condition names.** The generator describes symptoms and never uses lay names such as داد
+  (ringworm). A live check: a Tinea photo with "جانگھوں میں کھجلی والا داد ہے" moved slightly *away* from Tinea.
+  Adding self-named conditions to the generator is the obvious next step; it was not done here because one of the
+  handwritten test sentences uses that word.
+- The handwritten gains share the caveats of section 3 (one author; the same 56 sentences in validation and test).
+
+Safeguards: the photo checks never see the text; with no text the response is exactly the photo-only one; the
+response and the database keep the photo-only result beside the combined one, and the result screens show both
+("Photo alone: Eczema (59%)"); `SYMPTOM_FUSION=0` turns it off without a rebuild. The phone's offline path stays
+photo-only. Cost on the server: about 0.3 s per screening with text (4 CPU threads) and the 242 MB encoder in memory
+(0.72 GB working set for the whole service).
+
 ## Reproduce
 ```
 python data/symptom_text/generate_texts.py --blend 0.5 --labels _v2
@@ -145,4 +178,5 @@ python notebooks/cache_fusion_features.py --student <ckpt> --labels _v2 --out-di
 python notebooks/embed_texts.py --labels _v2
 python notebooks/embed_interleaved.py --blend 0.50 --labels _v2
 python notebooks/train_fusion.py --cache models/fusion_cache_v2_selected --labels _v2
+python inference/build_text_encoder.py && python notebooks/export_symptom_head.py   # the shipped text model
 ```
