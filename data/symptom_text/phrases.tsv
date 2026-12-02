@@ -1,0 +1,311 @@
+facet	pool	script	text
+itch_severe	train	ur	مجھے بہت شدید خارش ہوتی ہے۔
+itch_severe	train	ur	خارش اتنی زیادہ ہے کہ برداشت نہیں ہوتی۔
+itch_severe	train	ur	سارا دن خارش ہوتی رہتی ہے۔
+itch_severe	heldout	ur	کھجلی بہت زیادہ ہوتی ہے۔
+itch_severe	heldout	ur	اتنی کھجلی ہوتی ہے کہ جلد چھل جاتی ہے۔
+itch_severe	train	roman	bohat zyada kharish hoti hai
+itch_severe	heldout	roman	itni khujli hoti hai ke bardasht nahi hoti
+itch_mild	train	ur	ہلکی ہلکی خارش ہوتی ہے۔
+itch_mild	train	ur	کبھی کبھی تھوڑی خارش ہوتی ہے۔
+itch_mild	train	ur	خارش زیادہ نہیں، بس تھوڑی سی ہے۔
+itch_mild	heldout	ur	تھوڑی سی کھجلی محسوس ہوتی ہے۔
+itch_mild	heldout	ur	کھجلی معمولی سی ہے۔
+itch_mild	train	roman	halki si kharish hoti hai
+itch_mild	heldout	roman	thori bohat khujli hoti hai
+no_itch	train	ur	اس میں نہ خارش ہوتی ہے نہ درد۔
+no_itch	train	ur	کوئی خارش یا جلن نہیں ہوتی۔
+no_itch	train	ur	تکلیف کوئی نہیں، بس نشان نظر آتا ہے۔
+no_itch	heldout	ur	کھجلی بالکل نہیں ہوتی۔
+no_itch	heldout	ur	کوئی تکلیف نہیں، صرف دیکھنے میں برا لگتا ہے۔
+no_itch	train	roman	na kharish hai na dard
+no_itch	heldout	roman	koi takleef nahi bas nishaan nazar aata hai
+itch_night	train	ur	رات کو خارش بہت بڑھ جاتی ہے۔
+itch_night	train	ur	خارش کی وجہ سے رات کو نیند نہیں آتی۔
+itch_night	heldout	ur	سوتے وقت کھجلی سے آنکھ کھل جاتی ہے۔
+itch_night	heldout	ur	شام کے بعد کھجلی تیز ہو جاتی ہے۔
+itch_night	train	roman	raat ko kharish barh jati hai
+itch_night	heldout	roman	raat ko khujli se neend nahi aati
+dry_cracked	train	ur	جلد بہت خشک ہے اور پھٹ جاتی ہے۔
+dry_cracked	train	ur	جلد کھردری اور خشک ہو گئی ہے۔
+dry_cracked	train	ur	جگہ جگہ سے جلد پھٹ گئی ہے۔
+dry_cracked	heldout	ur	جلد روکھی سوکھی رہتی ہے۔
+dry_cracked	heldout	ur	جلد میں دراڑیں پڑ جاتی ہیں۔
+dry_cracked	train	roman	jild bohat khushk hai aur phat jati hai
+dry_cracked	heldout	roman	jild rookhi sookhi rehti hai
+scales_silver	train	ur	اس پر سفید موٹے چھلکے ہیں۔
+scales_silver	train	ur	جلد سے چاندی جیسے چھلکے اترتے ہیں۔
+scales_silver	train	ur	دھبوں پر سفید پپڑی جمی رہتی ہے۔
+scales_silver	heldout	ur	اوپر سفید تہہ جمی ہوتی ہے جو جھڑتی رہتی ہے۔
+scales_silver	heldout	ur	بھوسی جیسی سفید پرت اترتی ہے۔
+scales_silver	train	roman	is par safed motay chilkay hain
+scales_silver	heldout	roman	upar safed teh jami rehti hai jo jharti hai
+scales_greasy	train	ur	پیلی اور چکنی پپڑی جمی رہتی ہے۔
+scales_greasy	train	ur	جلد پر چکنے پیلے چھلکے ہیں۔
+scales_greasy	train	ur	تیل والی پپڑیاں بنتی ہیں۔
+scales_greasy	heldout	ur	زردی مائل تیلی پرت جمتی ہے۔
+scales_greasy	heldout	ur	چکنی سی پپڑی کی تہہ جم جاتی ہے۔
+scales_greasy	train	roman	peeli chikni papri jami rehti hai
+scales_greasy	heldout	roman	zard si teli teh jamti hai
+dandruff	train	ur	سر میں بہت خشکی ہے۔
+dandruff	train	ur	خشکی کندھوں پر گرتی رہتی ہے۔
+dandruff	train	ur	سر کی خشکی کسی شیمپو سے نہیں جاتی۔
+dandruff	heldout	ur	کنگھی کروں تو سر سے سفید ذرے گرتے ہیں۔
+dandruff	heldout	ur	بالوں میں بورا سا جمع رہتا ہے۔
+dandruff	train	roman	sir mein bohat khushki hai
+dandruff	heldout	roman	kanghi karun to sir se safed zarray girtay hain
+thick_raised	train	ur	دھبے موٹے اور ابھرے ہوئے ہیں۔
+thick_raised	train	ur	جلد سخت اور موٹی ہو گئی ہے۔
+thick_raised	train	ur	یہ نشان جلد سے اونچے ہیں۔
+thick_raised	heldout	ur	جلد چمڑے کی طرح سخت ہو گئی ہے۔
+thick_raised	heldout	ur	ہاتھ لگاؤ تو جگہ اٹھی ہوئی محسوس ہوتی ہے۔
+thick_raised	train	roman	daagh motay aur ubhray huay hain
+thick_raised	heldout	roman	haath lagao to jagah uthi hui lagti hai
+ring_shape	train	ur	نشان گول دائرے جیسا ہے اور بیچ سے صاف ہے۔
+ring_shape	train	ur	دائرے کا کنارہ لال اور ابھرا ہوا ہے۔
+ring_shape	train	ur	سکے جیسے گول نشان ہیں۔
+ring_shape	heldout	ur	انگوٹھی کی شکل کا نشان ہے۔
+ring_shape	heldout	ur	چھلے جیسا نشان ہے جس کی باہر والی لکیر سرخ ہے۔
+ring_shape	train	roman	gol daire jaisa nishaan hai beech se saaf
+ring_shape	heldout	roman	angoothi ki shakal ka nishaan hai
+spreading_out	train	ur	یہ آہستہ آہستہ پھیل رہا ہے۔
+spreading_out	train	ur	نشان بڑے ہوتے جا رہے ہیں۔
+spreading_out	train	ur	پہلے ایک تھا اب کئی ہو گئے ہیں۔
+spreading_out	heldout	ur	ہر ہفتے پہلے سے تھوڑا بڑا لگتا ہے۔
+spreading_out	heldout	ur	یہ جسم پر اور جگہوں تک پہنچ گیا ہے۔
+spreading_out	train	roman	ye ahista ahista phail raha hai
+spreading_out	heldout	roman	har hafte pehle se bara lagta hai
+white_patches	train	ur	جلد پر سفید داغ ہیں۔
+white_patches	train	ur	جلد کی رنگت سفید ہو گئی ہے۔
+white_patches	train	ur	دودھ جیسے سفید دھبے بن گئے ہیں۔
+white_patches	heldout	ur	جلد کا رنگ اڑ گیا ہے۔
+white_patches	heldout	ur	کچھ جگہوں سے جلد بے رنگ ہو گئی ہے۔
+white_patches	train	roman	jild par safed daagh hain
+white_patches	heldout	roman	jild ka rang urr gaya hai
+dark_patches	train	ur	جلد پر بھورے دھبے ہیں۔
+dark_patches	train	ur	گہرے رنگ کے نشان بن گئے ہیں۔
+dark_patches	train	ur	چہرے پر چھائیاں پڑ گئی ہیں۔
+dark_patches	heldout	ur	جلد جگہ جگہ سے سانولی ہو گئی ہے۔
+dark_patches	heldout	ur	مٹیالے رنگ کے داغ ہیں۔
+dark_patches	train	roman	bhooray dhabbay hain
+dark_patches	heldout	roman	jild jagah jagah se saanwli ho gayi hai
+redness	train	ur	جلد لال ہو گئی ہے۔
+redness	train	ur	سرخ دھبے ہیں۔
+redness	train	ur	جگہ لال اور سوجی ہوئی ہے۔
+redness	heldout	ur	جلد پر سرخی ہے۔
+redness	heldout	ur	رنگ گلابی سرخ سا ہو گیا ہے۔
+redness	train	roman	jild laal ho gayi hai
+redness	heldout	roman	jild par surkhi hai
+burning	train	ur	اس جگہ جلن ہوتی ہے۔
+burning	train	ur	جلد جلتی رہتی ہے۔
+burning	train	ur	ہاتھ لگانے سے جلن ہوتی ہے۔
+burning	heldout	ur	چبھن سی ہوتی ہے جیسے مرچیں لگی ہوں۔
+burning	heldout	ur	سوئیاں سی چبھتی ہیں۔
+burning	train	roman	is jagah jalan hoti hai
+burning	heldout	roman	chubhan si hoti hai jaise mirchein lagi hon
+blisters_oozing	train	ur	چھوٹے چھوٹے چھالے بن گئے ہیں۔
+blisters_oozing	train	ur	دانوں سے پانی رستا ہے۔
+blisters_oozing	train	ur	چھالے پھٹ کر پپڑی جم جاتی ہے۔
+blisters_oozing	heldout	ur	آبلے پڑ گئے ہیں۔
+blisters_oozing	heldout	ur	زرد پانی نکلتا ہے اور پھر خشک ہو جاتا ہے۔
+blisters_oozing	train	roman	chotay chotay chhalay ban gaye hain
+blisters_oozing	heldout	roman	aabley par gaye hain
+sun_worse	train	ur	دھوپ میں جانے سے یہ اور بڑھ جاتا ہے۔
+sun_worse	train	ur	دھوپ میں نشان گہرے ہو جاتے ہیں۔
+sun_worse	train	ur	گرمیوں کی دھوپ میں زیادہ نمایاں ہوتے ہیں۔
+sun_worse	heldout	ur	سورج کی روشنی میں رہوں تو اور خراب ہو جاتا ہے۔
+sun_worse	heldout	ur	باہر دھوپ میں کام کرنے کے بعد زیادہ ہو جاتا ہے۔
+sun_worse	train	roman	dhoop mein jaane se barh jata hai
+sun_worse	heldout	roman	suraj ki roshni mein aur kharab ho jata hai
+hormonal	train	ur	حمل کے بعد یہ شروع ہوا۔
+hormonal	train	ur	فیملی پلاننگ کی گولیاں شروع کرنے کے بعد سے ہے۔
+hormonal	train	ur	ڈلیوری کے بعد سے یہ نشان آئے ہیں۔
+hormonal	heldout	ur	بچے کی پیدائش کے بعد سے ہے۔
+hormonal	heldout	ur	ہارمون کی دوائی کے بعد نکلا۔
+hormonal	train	roman	delivery ke baad se ye shuru hua
+hormonal	heldout	roman	hormone ki dawai ke baad nikla
+contact_trigger	train	ur	نیا صابن استعمال کرنے کے بعد یہ ہوا۔
+contact_trigger	train	ur	بالوں کو رنگ لگانے کے بعد شروع ہوا۔
+contact_trigger	train	ur	مصنوعی زیور پہننے سے ہوا۔
+contact_trigger	train	ur	نئی کریم لگانے کے بعد سے ہے۔
+contact_trigger	train	ur	سیمنٹ کے کام کی وجہ سے ہاتھوں پر یہ ہو گیا۔
+contact_trigger	heldout	ur	مہندی لگوانے کے اگلے دن یہ ہوا۔
+contact_trigger	heldout	ur	برتن دھونے والا مائع لگنے سے ہوتا ہے۔
+contact_trigger	heldout	ur	گھڑی کے پٹے کے نیچے ہوا ہے۔
+contact_trigger	heldout	ur	نیا میک اپ لگایا تو یہ ہو گیا۔
+contact_trigger	train	roman	naya sabun lagane ke baad hua
+contact_trigger	heldout	roman	mehndi lagwane ke agle din ye hua
+improves_avoid	train	ur	وہ چیز چھوڑ دی تو کچھ دنوں میں ٹھیک ہو گیا۔
+improves_avoid	train	ur	اس چیز سے دور رہوں تو آرام رہتا ہے۔
+improves_avoid	heldout	ur	چھٹی کے دنوں میں ٹھیک رہتا ہے، کام پر جاتے ہی پھر ہو جاتا ہے۔
+improves_avoid	heldout	ur	استعمال بند کیا تو بہتر ہو گیا۔
+improves_avoid	train	roman	wo cheez chor di to theek ho gaya
+improves_avoid	heldout	roman	istemal band kiya to behtar ho gaya
+sweat_heat_worse	train	ur	پسینہ آنے پر یہ بہت بڑھ جاتا ہے۔
+sweat_heat_worse	train	ur	گرمیوں میں زیادہ تنگ کرتا ہے۔
+sweat_heat_worse	train	ur	پسینے والی جگہوں پر زیادہ ہے۔
+sweat_heat_worse	heldout	ur	حبس اور گرمی میں حالت خراب ہو جاتی ہے۔
+sweat_heat_worse	heldout	ur	گیلے کپڑے دیر تک پہننے سے بڑھتا ہے۔
+sweat_heat_worse	train	roman	paseenay se barh jata hai
+sweat_heat_worse	heldout	roman	habs aur garmi mein haalat kharab ho jati hai
+winter_worse	train	ur	سردیوں میں یہ بہت بڑھ جاتا ہے۔
+winter_worse	train	ur	ٹھنڈ میں حالت خراب ہو جاتی ہے۔
+winter_worse	heldout	ur	سرد موسم آتے ہی پھر سے نکل آتا ہے۔
+winter_worse	heldout	ur	جاڑے میں سب سے زیادہ تکلیف ہوتی ہے۔
+winter_worse	train	roman	sardiyon mein barh jata hai
+winter_worse	heldout	roman	sard mausam aate hi phir nikal aata hai
+stress_worse	train	ur	ٹینشن میں یہ زیادہ ہو جاتا ہے۔
+stress_worse	train	ur	پریشانی کے دنوں میں بڑھ جاتا ہے۔
+stress_worse	heldout	ur	ذہنی دباؤ ہو تو پھر سے ابھر آتا ہے۔
+stress_worse	heldout	ur	امتحانوں کے دنوں میں حالت خراب ہوتی ہے۔
+stress_worse	train	roman	tension mein zyada ho jata hai
+stress_worse	heldout	roman	imtihaanon ke dinon mein kharab hota hai
+household_spread	train	ur	گھر میں دوسروں کو بھی یہی ہو گیا ہے۔
+household_spread	train	ur	میرے بھائی کو بھی یہی نشان ہیں۔
+household_spread	heldout	ur	یہ مجھے بہن سے لگا ہے۔
+household_spread	heldout	ur	ہاسٹل میں کئی لڑکوں کو یہی مسئلہ ہے۔
+household_spread	train	roman	ghar mein doosron ko bhi ye ho gaya hai
+household_spread	heldout	roman	ye mujhe behan se laga hai
+steroid_cream	train	ur	کریم لگانے سے ٹھیک ہوا پھر دوبارہ ہو گیا۔
+steroid_cream	train	ur	دکان سے کریم لے کر لگائی تو کچھ دن آرام آیا پھر بڑھ گیا۔
+steroid_cream	heldout	ur	اسٹیرائڈ والی ٹیوب لگائی تو پہلے ہلکا ہوا مگر پھر پھیل گیا۔
+steroid_cream	heldout	ur	ٹیوب چھوڑتے ہی پھر واپس آ جاتا ہے۔
+steroid_cream	train	roman	cream lagane se theek hua phir dobara ho gaya
+steroid_cream	heldout	roman	tube chorte hi phir wapas aa jata hai
+family_history	train	ur	میرے والد کو بھی یہی تھا۔
+family_history	train	ur	خاندان میں اور لوگوں کو بھی ایسا ہے۔
+family_history	heldout	ur	میری ماں کی جلد پر بھی ایسے ہی نشان ہیں۔
+family_history	heldout	ur	ننھیال میں کئی لوگوں کو یہ بیماری ہے۔
+family_history	train	roman	mere walid ko bhi yehi tha
+family_history	heldout	roman	meri ammi ko bhi aise hi nishaan hain
+allergy_asthma	train	ur	مجھے دمہ بھی ہے۔
+allergy_asthma	train	ur	مجھے الرجی بہت ہوتی ہے۔
+allergy_asthma	heldout	ur	ناک کی الرجی اور چھینکیں بھی رہتی ہیں۔
+allergy_asthma	heldout	ur	سانس کی تکلیف بھی ہے اور الرجی بھی۔
+allergy_asthma	train	roman	mujhe dama bhi hai
+allergy_asthma	heldout	roman	naak ki allergy aur cheenkain bhi rehti hain
+childhood_onset	train	ur	یہ بچپن سے ہے۔
+childhood_onset	train	ur	بچے کو پیدائش کے کچھ مہینے بعد سے ہے۔
+childhood_onset	heldout	ur	جب سے یاد ہے یہ مسئلہ ہے۔
+childhood_onset	heldout	ur	چھوٹی عمر سے یہ تکلیف ہے۔
+childhood_onset	train	roman	ye bachpan se hai
+childhood_onset	heldout	roman	jab se yaad hai ye masla hai
+long_term_flares	train	ur	کئی سال سے ہے، کبھی کم کبھی زیادہ ہو جاتا ہے۔
+long_term_flares	train	ur	بار بار ٹھیک ہو کر پھر نکل آتا ہے۔
+long_term_flares	heldout	ur	برسوں سے یہ چل رہا ہے، آتا جاتا رہتا ہے۔
+long_term_flares	heldout	ur	دوائی چھوڑوں تو پھر سے بڑھ جاتا ہے۔
+long_term_flares	train	roman	kai saal se hai, kabhi kam kabhi zyada
+long_term_flares	heldout	roman	barson se ye chal raha hai
+recent_onset	train	ur	کچھ دن پہلے اچانک شروع ہوا۔
+recent_onset	train	ur	دو تین دن سے ہے۔
+recent_onset	heldout	ur	پرسوں سے اچانک نکل آیا ہے۔
+recent_onset	heldout	ur	ہفتہ بھی نہیں ہوا، اچانک ہو گیا۔
+recent_onset	train	roman	kuch din pehle achanak shuru hua
+recent_onset	heldout	roman	parson se achanak nikal aaya hai
+nail_changes	train	ur	ناخنوں میں چھوٹے گڑھے پڑ گئے ہیں۔
+nail_changes	train	ur	ناخن موٹے اور خراب ہو گئے ہیں۔
+nail_changes	heldout	ur	ناخن پیلے پڑ کر ٹوٹنے لگے ہیں۔
+nail_changes	heldout	ur	ناخنوں کی سطح ناہموار ہو گئی ہے۔
+nail_changes	train	roman	nakhunon mein chotay garhay par gaye hain
+nail_changes	heldout	roman	nakhun peelay par kar tootne lage hain
+joint_pain	train	ur	جوڑوں میں بھی درد رہتا ہے۔
+joint_pain	train	ur	انگلیوں کے جوڑ سوج جاتے ہیں۔
+joint_pain	heldout	ur	گھٹنوں اور کلائیوں کے جوڑ دکھتے ہیں۔
+joint_pain	heldout	ur	صبح اٹھ کر جوڑ اکڑے ہوتے ہیں۔
+joint_pain	train	roman	joron mein bhi dard rehta hai
+joint_pain	heldout	roman	subah uth kar jor akray hotay hain
+bleeding	train	ur	کھرچنے سے خون نکل آتا ہے۔
+bleeding	train	ur	چھلکا اتاروں تو نیچے سے خون کے قطرے نکلتے ہیں۔
+bleeding	heldout	ur	پرت اترنے کے بعد خون رسنے لگتا ہے۔
+bleeding	heldout	ur	کھجانے سے زخم بن جاتا ہے۔
+bleeding	train	roman	khurchnay se khoon nikal aata hai
+bleeding	heldout	roman	khujaane se zakhm ban jata hai
+hair_white	train	ur	داغ والی جگہ کے بال بھی سفید ہو گئے ہیں۔
+hair_white	heldout	ur	اس جگہ اگنے والے بال بھی بے رنگ ہیں۔
+hair_white	train	roman	daagh wali jagah ke baal bhi safed ho gaye hain
+hair_white	heldout	roman	us jagah ke baal bhi be-rang hain
+loc_face_cheeks	train	ur	یہ گالوں پر ہے۔
+loc_face_cheeks	train	ur	یہ چہرے پر ہے۔
+loc_face_cheeks	train	ur	یہ ماتھے اور گالوں پر ہے۔
+loc_face_cheeks	heldout	ur	یہ رخساروں پر ہے۔
+loc_face_cheeks	heldout	ur	یہ پیشانی پر ہے۔
+loc_face_cheeks	train	roman	ye galon par hai
+loc_face_cheeks	heldout	roman	ye rukhsaron aur peshani par hai
+loc_scalp	train	ur	یہ سر کی جلد پر ہے۔
+loc_scalp	train	ur	یہ بالوں کے اندر سر پر ہے۔
+loc_scalp	heldout	ur	یہ کھوپڑی پر ہے۔
+loc_scalp	heldout	ur	یہ بالوں کی جڑوں میں ہے۔
+loc_scalp	train	roman	ye sir ki jild par hai
+loc_scalp	heldout	roman	ye baalon ki jaron mein hai
+loc_eyebrow_nose	train	ur	یہ بھنوؤں اور ناک کے کناروں پر ہے۔
+loc_eyebrow_nose	train	ur	یہ ناک کے دونوں طرف ہے۔
+loc_eyebrow_nose	heldout	ur	یہ بھووں کے بیچ اور ناک کی سلوٹوں میں ہے۔
+loc_eyebrow_nose	train	roman	ye bhaon aur naak ke kinaron par hai
+loc_eyebrow_nose	heldout	roman	ye naak ki salwaton mein hai
+loc_behind_ears	train	ur	یہ کانوں کے پیچھے ہے۔
+loc_behind_ears	heldout	ur	یہ کان کی لو کے پیچھے والی جگہ پر ہے۔
+loc_behind_ears	train	roman	ye kaanon ke peechay hai
+loc_behind_ears	heldout	roman	ye kaan ki lau ke peechay hai
+loc_elbows_knees	train	ur	یہ کہنیوں اور گھٹنوں پر ہے۔
+loc_elbows_knees	train	ur	یہ کہنیوں پر ہے۔
+loc_elbows_knees	heldout	ur	یہ گھٹنوں کی ہڈی کے اوپر ہے۔
+loc_elbows_knees	heldout	ur	یہ بازو کی باہر والی طرف کہنی پر ہے۔
+loc_elbows_knees	train	roman	ye kohniyon aur ghutnon par hai
+loc_elbows_knees	heldout	roman	ye ghutnon ki haddi ke upar hai
+loc_flexures	train	ur	یہ کہنی کے اندر والی طرف اور گھٹنوں کے پیچھے ہے۔
+loc_flexures	train	ur	یہ بازو کے موڑ پر ہے۔
+loc_flexures	heldout	ur	یہ بازو اور ٹانگ کے جوڑ کی اندرونی طرف ہے۔
+loc_flexures	heldout	ur	یہ گھٹنوں کے پیچھے والے خم میں ہے۔
+loc_flexures	train	roman	ye kohni ke andar wali taraf hai
+loc_flexures	heldout	roman	ye ghutnon ke peechay wale kham mein hai
+loc_groin_waist	train	ur	یہ رانوں کے بیچ ہے۔
+loc_groin_waist	train	ur	یہ کمر پر ازاربند والی جگہ پر ہے۔
+loc_groin_waist	heldout	ur	یہ جانگھوں میں ہے۔
+loc_groin_waist	heldout	ur	یہ بیلٹ والی جگہ کے گرد ہے۔
+loc_groin_waist	train	roman	ye raanon ke beech hai
+loc_groin_waist	heldout	roman	ye jaanghon mein hai
+loc_hands	train	ur	یہ ہاتھوں پر ہے۔
+loc_hands	train	ur	یہ انگلیوں پر ہے۔
+loc_hands	heldout	ur	یہ ہتھیلیوں اور ہاتھ کی پشت پر ہے۔
+loc_hands	train	roman	ye haathon par hai
+loc_hands	heldout	roman	ye hatheliyon par hai
+loc_feet	train	ur	یہ پاؤں پر ہے۔
+loc_feet	train	ur	یہ پاؤں کی انگلیوں کے بیچ ہے۔
+loc_feet	heldout	ur	یہ تلووں اور ایڑیوں پر ہے۔
+loc_feet	train	roman	ye paon par hai
+loc_feet	heldout	roman	ye talwon par hai
+loc_lips_eyes	train	ur	یہ ہونٹوں کے کنارے پر ہے۔
+loc_lips_eyes	train	ur	یہ آنکھوں کے گرد ہے۔
+loc_lips_eyes	heldout	ur	یہ منہ کے آس پاس ہے۔
+loc_lips_eyes	heldout	ur	یہ پلکوں کے قریب ہے۔
+loc_lips_eyes	train	roman	ye honton ke kinaray par hai
+loc_lips_eyes	heldout	roman	ye munh ke aas paas hai
+loc_chest_back	train	ur	یہ سینے اور کمر پر ہے۔
+loc_chest_back	train	ur	یہ پیٹھ پر ہے۔
+loc_chest_back	heldout	ur	یہ چھاتی کے درمیان ہے۔
+loc_chest_back	heldout	ur	یہ کندھوں کے پیچھے ہے۔
+loc_chest_back	train	roman	ye seenay aur kamar par hai
+loc_chest_back	heldout	roman	ye kandhon ke peechay hai
+loc_lower_back	train	ur	یہ کمر کے نچلے حصے پر ہے۔
+loc_lower_back	heldout	ur	یہ کولہوں کے اوپر ریڑھ کی ہڈی کے پاس ہے۔
+loc_lower_back	train	roman	ye kamar ke nichlay hissay par hai
+loc_lower_back	heldout	roman	ye reerh ki haddi ke paas hai
+loc_neck	train	ur	یہ گردن پر ہے۔
+loc_neck	heldout	ur	یہ گلے کے گرد ہے۔
+loc_neck	train	roman	ye gardan par hai
+loc_neck	heldout	roman	ye galay ke gird hai
+loc_legs	train	ur	یہ ٹانگوں پر ہے۔
+loc_legs	heldout	ur	یہ پنڈلیوں پر ہے۔
+loc_legs	train	roman	ye tangon par hai
+loc_legs	heldout	roman	ye pindliyon par hai
+VAGUE	train	ur	میری جلد پر کچھ مسئلہ ہے۔
+VAGUE	train	ur	ڈاکٹر صاحب یہ دیکھ لیں۔
+VAGUE	train	ur	کچھ دنوں سے یہ نشان ہے۔
+VAGUE	train	ur	پتہ نہیں یہ کیا ہے۔
+VAGUE	train	ur	جلد کا مسئلہ ہے، دوائی چاہیے۔
+VAGUE	heldout	ur	یہ کیا بیماری ہے؟
+VAGUE	heldout	ur	جسم پر کچھ نکلا ہوا ہے۔
+VAGUE	heldout	ur	مجھے اس کے بارے میں بتائیں۔
+VAGUE	train	roman	meri jild par kuch masla hai
+VAGUE	train	roman	ye kya hai doctor sahab
+VAGUE	heldout	roman	jism par kuch nikla hua hai

@@ -1,0 +1,49 @@
+facet,group,kind,Vitiligo,Melasma,Psoriasis,Eczema,Tinea,Contact Dermatitis,Seborrheic Dermatitis,note
+itch_severe,itch,symptom,0.02,0.02,0.25,0.85,0.60,0.50,0.15,intense itch: hallmark of eczema; common in tinea and contact
+itch_mild,itch,symptom,0.05,0.05,0.40,0.10,0.30,0.30,0.45,mild itch: typical of psoriasis and seb derm
+no_itch,itch,symptom,0.50,0.50,0.10,0.00,0.02,0.02,0.10,explicitly no itch or pain: pigment disorders
+itch_night,,symptom,0.01,0.01,0.05,0.40,0.15,0.05,0.01,worse at night
+dry_cracked,,symptom,0.00,0.00,0.25,0.60,0.05,0.30,0.05,dry / cracked / rough skin
+scales_silver,scale,symptom,0.00,0.00,0.75,0.05,0.10,0.02,0.10,thick white-silvery scale
+scales_greasy,scale,symptom,0.00,0.00,0.08,0.02,0.02,0.00,0.75,greasy yellowish scale
+dandruff,,symptom,0.00,0.00,0.20,0.02,0.02,0.00,0.60,dandruff falling from scalp
+thick_raised,,symptom,0.00,0.00,0.70,0.20,0.15,0.05,0.05,thick raised plaques (eczema: lichenified from scratching)
+ring_shape,,symptom,0.00,0.00,0.10,0.05,0.75,0.00,0.02,annular with central clearing
+spreading_out,,symptom,0.35,0.10,0.15,0.10,0.50,0.10,0.05,growing / spreading
+white_patches,colour,symptom,0.95,0.00,0.02,0.00,0.03,0.00,0.02,colour loss (tinea versicolor / seb derm hypopigmentation are rare causes)
+dark_patches,colour,symptom,0.00,0.90,0.05,0.10,0.05,0.05,0.00,brown / dark patches (eczema: post-inflammatory)
+redness,,symptom,0.00,0.02,0.50,0.50,0.50,0.70,0.50,red / inflamed
+burning,,symptom,0.00,0.00,0.05,0.10,0.10,0.60,0.10,burning / stinging
+blisters_oozing,,symptom,0.00,0.00,0.00,0.35,0.05,0.45,0.02,blisters or oozing then crusting
+sun_worse,,trigger,0.20,0.70,0.02,0.02,0.02,0.03,0.00,worse in sun (vitiligo patches sunburn)
+hormonal,,trigger,0.00,0.40,0.00,0.00,0.00,0.00,0.00,after pregnancy / contraceptive pills
+contact_trigger,,trigger,0.00,0.00,0.00,0.10,0.00,0.85,0.00,after soap / dye / jewellery / cream / cement / henna
+improves_avoid,,trigger,0.00,0.00,0.00,0.05,0.00,0.40,0.00,improves when the product is stopped
+sweat_heat_worse,,trigger,0.00,0.10,0.02,0.10,0.60,0.05,0.05,worse with sweat / heat
+winter_worse,,trigger,0.00,0.00,0.40,0.40,0.02,0.02,0.30,worse in winter
+stress_worse,,trigger,0.02,0.02,0.25,0.15,0.00,0.00,0.25,worse with stress
+household_spread,,history,0.00,0.00,0.00,0.00,0.40,0.00,0.00,others at home have it / caught from someone
+steroid_cream,,history,0.00,0.05,0.10,0.15,0.30,0.05,0.05,cream helped then it came back or spread
+family_history,,history,0.30,0.15,0.30,0.25,0.00,0.00,0.05,relatives have the same
+allergy_asthma,,history,0.00,0.00,0.00,0.40,0.00,0.05,0.00,asthma / allergies (atopy)
+childhood_onset,onset,history,0.10,0.00,0.05,0.40,0.02,0.00,0.10,since childhood or in an infant
+long_term_flares,onset,history,0.20,0.15,0.55,0.40,0.10,0.05,0.35,for years / relapsing
+recent_onset,onset,history,0.02,0.02,0.02,0.10,0.15,0.55,0.05,started a few days ago
+nail_changes,,symptom,0.00,0.00,0.30,0.00,0.05,0.00,0.00,pitted / thickened nails
+joint_pain,,symptom,0.00,0.00,0.15,0.00,0.00,0.00,0.00,joint pain (psoriatic arthritis)
+bleeding,,symptom,0.00,0.00,0.20,0.15,0.00,0.00,0.00,bleeds when scale removed / scratched
+hair_white,,symptom,0.20,0.00,0.00,0.00,0.00,0.00,0.00,white hair inside the patch (leukotrichia)
+loc_face_cheeks,,location,0.20,0.85,0.05,0.15,0.05,0.20,0.25,face / cheeks / forehead
+loc_scalp,,location,0.02,0.00,0.35,0.02,0.03,0.05,0.60,scalp
+loc_eyebrow_nose,,location,0.02,0.05,0.02,0.02,0.00,0.02,0.55,eyebrows / sides of nose
+loc_behind_ears,,location,0.02,0.00,0.05,0.10,0.00,0.10,0.30,behind the ears
+loc_elbows_knees,,location,0.10,0.00,0.65,0.10,0.02,0.00,0.00,extensor elbows / knees
+loc_flexures,,location,0.00,0.00,0.05,0.55,0.05,0.02,0.00,inside elbows / behind knees
+loc_groin_waist,,location,0.02,0.00,0.05,0.02,0.55,0.05,0.05,groin / waistband
+loc_hands,,location,0.35,0.00,0.20,0.30,0.10,0.50,0.00,hands / fingers
+loc_feet,,location,0.15,0.00,0.10,0.10,0.25,0.15,0.00,feet / toe webs
+loc_lips_eyes,,location,0.35,0.05,0.00,0.05,0.00,0.10,0.05,around lips / eyes
+loc_chest_back,,location,0.10,0.00,0.25,0.10,0.25,0.02,0.15,chest / back
+loc_lower_back,,location,0.02,0.00,0.25,0.02,0.05,0.00,0.00,lower back
+loc_neck,,location,0.10,0.02,0.05,0.20,0.15,0.20,0.05,neck
+loc_legs,,location,0.10,0.00,0.20,0.15,0.10,0.05,0.00,legs / shins
