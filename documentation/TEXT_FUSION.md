@@ -195,6 +195,29 @@ The fresh set also gives the cleanest measure of what the shipped text model doe
 photo's 75.4 % to 84.3 % (+8.9 pt), in all three scripts. Caveat: one author wrote both the generator's phrasings and
 these sentences, so real patients will be less textbook-like.
 
+## 7. Asking the right questions in the app (2026-12-02)
+The most common real input is a short line such as "mujhe kharish ho rahi hai". The text model reads it sensibly
+(Tinea 47 %, Eczema 30 %), but one common symptom barely separates the seven conditions: a short symptom typical of
+the patient's own condition moves test accuracy only from 75.4 % to 75.8 %. The text helps when it says what the
+photo cannot show: where, since when, what triggers it, who else has it.
+
+So the symptom step now shows an example of a good description and asks six questions as tap-to-add answers (where,
+itching, appearance, since when, triggers, others at home or in the family), in English or Urdu following the app's
+language (`client/src/components/screening/SymptomPrompts.jsx`). Each tap adds a short sentence to the editable text.
+
+Simulated patients answering those questions from the textbook profile of their condition
+(`notebooks/eval_symptom_chips.py`; about 4 answers each), shipped text model, 2,114 test images:
+
+| Symptom text | Accuracy |
+|---|---|
+| none | 75.4 % |
+| one short symptom | 75.8 % |
+| answers to the questions, Urdu | 85.3 % |
+| answers to the questions, English | 80.9 % |
+
+Contact Dermatitis goes from 51 % to about 75 %. This is an optimistic estimate: real patients answer less consistently
+than a textbook profile, and the profile is the same table the text model was trained from.
+
 ## Reproduce
 ```
 python data/symptom_text/generate_texts.py --blend 0.5 --labels _v2

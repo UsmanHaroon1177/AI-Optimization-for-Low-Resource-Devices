@@ -22,6 +22,7 @@ import {
   X,
   Type,
 } from 'lucide-react';
+import SymptomPrompts from '../components/screening/SymptomPrompts';
 
 const STEPS = ['upload', 'voice', 'analysis'];
 
@@ -438,6 +439,7 @@ export default function ScreeningPage() {
               <Type size={14} className="text-ink-500" />
               {t('screening.textTitle')}
             </label>
+            <SymptomPrompts value={textInput} onChange={setTextInput} />
             <textarea
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
