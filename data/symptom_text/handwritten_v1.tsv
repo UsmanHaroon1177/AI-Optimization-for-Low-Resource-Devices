@@ -1,0 +1,85 @@
+id	condition	script	text
+v01	Vitiligo	ur	میرے ہاتھوں پر پھلبہری کے سفید داغ بڑھتے جا رہے ہیں۔
+v02	Vitiligo	ur	ڈاکٹر نے پچھلے سال بتایا تھا کہ مجھے برص ہے، اب گردن پر بھی نشان آ گئے ہیں۔
+v03	Vitiligo	ur	ہونٹوں کے کونوں پر جلد سفید ہو گئی ہے، بالکل دودھ جیسی۔
+v04	Vitiligo	ur	گھٹنوں پر سفید نشان ہیں جن میں نہ درد ہے نہ کھجلی۔
+v05	Vitiligo	ur	بچی کی آنکھ کے پاس سفید دھبہ ہے جو پہلے چھوٹا تھا۔
+v06	Vitiligo	ur	چوٹ لگنے کی جگہ پر جلد کا رنگ سفید ہو گیا اور پھر پھیلنے لگا۔
+v07	Vitiligo	ur	لوگ کہتے ہیں یہ سفید داغ کی بیماری ہے، پاؤں پر بھی ہو گئی ہے۔
+v08	Vitiligo	ur	داڑھی کے کچھ بال سفید ہو گئے ہیں اور نیچے جلد بھی سفید ہے۔
+v09	Vitiligo	roman	mere haathon pe safaid daagh hain jo barh rahe hain, khujli nahi hoti
+v10	Vitiligo	roman	phulbehri hai shayad, chehre pe white spots aa gaye hain
+v11	Vitiligo	en	I have white patches on my hands that are slowly spreading, no itching.
+v12	Vitiligo	en	My doctor said it might be vitiligo, there are milky white spots around my eyes.
+m01	Melasma	ur	میرے چہرے پر چھائیاں ہو گئی ہیں، خاص طور پر گالوں پر۔
+m02	Melasma	ur	شادی کے بعد سے ماتھے پر بھورے داغ ہیں جو کریم سے بھی نہیں جاتے۔
+m03	Melasma	ur	ناک اور گالوں پر گہرے بھورے نشان ہیں جو دونوں طرف ایک جیسے ہیں۔
+m04	Melasma	ur	باہر دھوپ میں کام کرتی ہوں تو چہرے کی جھائیاں اور گہری ہو جاتی ہیں۔
+m05	Melasma	ur	حمل کے دوران چہرے پر بھورے دھبے نکلے تھے جو ابھی تک ہیں۔
+m06	Melasma	ur	اوپری ہونٹ کے اوپر جلد کا رنگ سانولا ہو گیا ہے، کوئی خارش نہیں۔
+m07	Melasma	ur	چہرے پر کلف ہے، بہت سی کریمیں لگا چکی ہوں۔
+m08	Melasma	ur	دونوں گالوں پر ایک جیسے بھورے نشان ہیں جو گرمیوں میں بڑھ جاتے ہیں۔
+m09	Melasma	roman	chehre pe chhaiyan hain jo dhoop mein aur dark ho jati hain
+m10	Melasma	roman	pregnancy ke baad cheeks pe brown spots aa gaye
+m11	Melasma	en	I have brown patches on both cheeks that get darker in summer.
+m12	Melasma	en	I think it is melasma, dark marks on my forehead since I started the pill.
+p01	Psoriasis	ur	مجھے کئی سال سے چنبل ہے، اب کمر پر بھی پھیل گیا ہے۔
+p02	Psoriasis	ur	سر میں موٹی سفید پپڑی جمتی ہے جو کانوں کے پیچھے تک آ گئی ہے۔
+p03	Psoriasis	ur	کہنیوں اور گھٹنوں پر سرخ موٹے دھبے ہیں جن پر چاندی جیسا چھلکا ہے۔
+p04	Psoriasis	ur	ناخنوں میں چھوٹے چھوٹے گڑھے پڑ گئے ہیں اور وہ پیلے ہو گئے ہیں۔
+p05	Psoriasis	ur	سردیوں میں یہ بیماری بڑھ جاتی ہے اور جلد سے سفید پرت اترتی ہے۔
+p06	Psoriasis	ur	ڈاکٹر نے سورائسس بتایا تھا، دوائی چھوڑنے پر پھر نکل آیا۔
+p07	Psoriasis	ur	ٹانگوں پر گول سرخ تختے ہیں، کھرچو تو ہلکا سا خون نکل آتا ہے۔
+p08	Psoriasis	ur	ابو کو بھی چنبل تھا، اب میری کہنیوں پر بھی ویسے ہی نشان ہیں۔
+p09	Psoriasis	roman	kohniyon pe mote laal daag hain jin pe safaid chhilka jamta hai
+p10	Psoriasis	roman	chambal hai mujhe, sar mein bhi safaid papri aati hai
+p11	Psoriasis	en	Thick red patches with silvery scales on my elbows and knees, it comes and goes for years.
+p12	Psoriasis	en	I was told it's psoriasis, my nails also have small pits.
+e01	Eczema	ur	بچے کو ایگزیما ہے، گالوں اور کہنیوں کے موڑ پر خشک کھجلی والی جلد ہے۔
+e02	Eczema	ur	رات کو اتنی کھجلی ہوتی ہے کہ نیند نہیں آتی، جلد کھردری ہو گئی ہے۔
+e03	Eczema	ur	ہاتھوں کی جلد بہت خشک ہے اور کھجانے سے پانی نکلنے لگتا ہے۔
+e04	Eczema	ur	بچپن سے جلد پر یہ خارش والی خشکی ہے، سردیوں میں بڑھ جاتی ہے۔
+e05	Eczema	ur	گردن پر کھجلی والے سرخ نشان ہیں اور مجھے دمہ بھی ہے۔
+e06	Eczema	ur	گھٹنوں کے پیچھے جلد موٹی اور گہری ہو گئی ہے، بار بار کھجلی ہوتی ہے۔
+e07	Eczema	ur	ڈاکٹر نے جلد کی الرجی بتائی، موئسچرائزر سے کچھ آرام ملتا ہے۔
+e08	Eczema	ur	ٹخنوں پر خشک کھردرے دھبے ہیں جو کھجانے سے چھل جاتے ہیں۔
+e09	Eczema	roman	bachay ke galon pe khushk khujli wali jild hai, raat ko bohat khujata hai
+e10	Eczema	roman	eczema hai mujhe bachpan se, sardiyon mein barh jata hai
+e11	Eczema	en	Very itchy dry skin in the creases of my elbows, worse at night.
+e12	Eczema	en	My son has eczema, his cheeks are red and rough and he scratches all the time.
+t01	Tinea	ur	مجھے ران کے اندر داد ہو گیا ہے جو پھیلتا جا رہا ہے۔
+t02	Tinea	ur	پیٹ پر گول دائرے بن گئے ہیں جن کا کنارہ سرخ اور اٹھا ہوا ہے۔
+t03	Tinea	ur	گھر میں سب کو یہ خارش لگ گئی ہے، گول گول نشان ہیں۔
+t04	Tinea	ur	پاؤں کی انگلیوں کے بیچ جلد سفید ہو کر اترتی ہے اور کھجلی ہوتی ہے۔
+t05	Tinea	ur	فنگس کی وجہ سے کمر پر کھجلی والے دھبے ہیں، پسینے میں بڑھ جاتے ہیں۔
+t06	Tinea	ur	کریم لگانے سے نشان کچھ دن کم ہوتے ہیں پھر بڑے ہو کر واپس آ جاتے ہیں۔
+t07	Tinea	ur	گردن پر انگوٹھی جیسا نشان ہے جو اندر سے صاف اور باہر سے سرخ ہے۔
+t08	Tinea	ur	داد کھاج بہت تنگ کر رہی ہے، کولہوں تک پھیل گئی ہے۔
+t09	Tinea	roman	raan mein daad ho gaya hai, bohat khujli hoti hai aur phail raha hai
+t10	Tinea	roman	pait pe gol daire bane hain jin ka kinara laal hai
+t11	Tinea	en	I have ringworm in my groin, it's spreading and very itchy.
+t12	Tinea	en	Round red rings on my waist with a raised edge, my brother has them too.
+c01	Contact Dermatitis	ur	نئی گھڑی پہننے سے کلائی پر سرخ خارش والا نشان بن گیا ہے۔
+c02	Contact Dermatitis	ur	بال رنگنے کے بعد ماتھے اور کانوں پر جلن اور سوجن ہو گئی۔
+c03	Contact Dermatitis	ur	سیمنٹ کا کام کرتا ہوں، ہاتھوں پر الرجی ہو جاتی ہے جو چھٹی پر ٹھیک ہو جاتی ہے۔
+c04	Contact Dermatitis	ur	نیا صابن لگانے سے سارے جسم پر سرخ دانے نکل آئے۔
+c05	Contact Dermatitis	ur	ربڑ کے دستانے پہننے کے بعد ہاتھوں پر چھالے اور جلن ہے۔
+c06	Contact Dermatitis	ur	پرفیوم لگانے کی جگہ گردن پر سرخ اور خارش والا دھبہ بن گیا۔
+c07	Contact Dermatitis	ur	کان کی بالیوں کی جگہ پر دانے اور پانی نکلتا ہے۔
+c08	Contact Dermatitis	ur	ایک پودے کو ہاتھ لگانے کے بعد بازو پر لکیروں میں چھالے بن گئے۔
+c09	Contact Dermatitis	roman	nayi ghari pehnne se kalai pe laal khujli wala nishaan ban gaya
+c10	Contact Dermatitis	roman	sabun badalne ke baad haathon pe jalan aur daane nikal aaye
+c11	Contact Dermatitis	en	Red itchy rash under my new watch strap.
+c12	Contact Dermatitis	en	After dyeing my hair my forehead got swollen, red and burning.
+s01	Seborrheic Dermatitis	ur	سر میں بہت سکری ہے اور ماتھے پر بھی پپڑی آتی ہے۔
+s02	Seborrheic Dermatitis	ur	ناک کے کناروں پر لالی اور چکنی پپڑی رہتی ہے۔
+s03	Seborrheic Dermatitis	ur	بھنووں میں خشکی جیسے ذرے اور کھجلی ہوتی ہے۔
+s04	Seborrheic Dermatitis	ur	بچے کے سر پر پیلی چکنی پپڑیاں جمی ہیں۔
+s05	Seborrheic Dermatitis	ur	کانوں کے پیچھے جلد اترتی ہے اور تھوڑی چکنی رہتی ہے۔
+s06	Seborrheic Dermatitis	ur	داڑھی میں خشکی ہوتی ہے اور نیچے جلد لال ہے۔
+s07	Seborrheic Dermatitis	ur	شیمپو بدل بدل کر دیکھ لیا، سر کی خشکی نہیں جاتی، کھجلی بھی ہے۔
+s08	Seborrheic Dermatitis	ur	سینے کے بیچ میں چکنی پپڑی والے ہلکے لال دھبے ہیں۔
+s09	Seborrheic Dermatitis	roman	sar mein bohat sikri hai aur bhanwon mein bhi khushki aati hai
+s10	Seborrheic Dermatitis	roman	naak ke saath laali aur chikni papri rehti hai
+s11	Seborrheic Dermatitis	en	Bad dandruff that also flakes on my eyebrows and beside my nose.
+s12	Seborrheic Dermatitis	en	My baby has yellow greasy crusts on the scalp.

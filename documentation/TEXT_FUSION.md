@@ -152,6 +152,7 @@ What users get, measured on the 2,114 test images (`notebooks/export_symptom_hea
 | typical generated description (held-out wording) | 75.35 % |
 | vague description ("a rash that itches") | 73.56 % |
 | description of a different condition | 72.94 % |
+| **new handwritten set, written afterwards and never used for choosing** (84 sentences; section 6) | **84.25 %** (Urdu 84.3, Roman Urdu 85.4, English 88.9) |
 
 Known limits, stated plainly:
 - **It can make a result worse.** Vague text costs 1.8 pt and a wrong description 2.5 pt on average.
@@ -168,6 +169,31 @@ response and the database keep the photo-only result beside the combined one, an
 ("Photo alone: Eczema (59%)"); `SYMPTOM_FUSION=0` turns it off without a rebuild. The phone's offline path stays
 photo-only. Cost on the server: about 0.3 s per screening with text (4 CPU threads) and the 242 MB encoder in memory
 (0.72 GB working set for the whole service).
+
+## 6. Expanding the text vocabulary with condition names (2026-12-02)
+The generator now also produces the name a patient gives their condition: lay and medical names (داد, چنبل, پھلبہری,
+چھائیاں, ایگزیما, سکری, fungal infection, dandruff ...), two catch-alls spread over several conditions (الرجی, خارش کی
+بیماری), and sometimes the wrong name; about 1 description in 5 names a condition. Rule and disclosure written before
+refitting: [TEXT_FUSION_PREREG_NAMES.md](TEXT_FUSION_PREREG_NAMES.md). A new clean test set was written first:
+`data/symptom_text/handwritten_v1.tsv`, 84 sentences (8 Urdu, 2 Roman Urdu, 2 English per condition), never used for
+choosing anything.
+
+| Test images (2,114; photo alone 75.40 %) | Shipped text model (v1) | Refit with names |
+|---|---|---|
+| new handwritten set, all | 84.25 % | 85.34 % |
+| … Urdu / Roman Urdu / English | 84.3 / 85.4 / 88.9 | 84.8 / 86.4 / 88.3 |
+| old handwritten set (also in validation) | 81.13 % | 82.17 % |
+| generated description, held-out wording | 74.74 % | 75.69 % |
+| vague description | 73.70 % | **73.08 %** |
+| description of a different condition | 72.37 % | 72.42 % |
+
+The refit is better with clear descriptions (+1.1 pt) but loses 0.62 pt on vague text, where the rule allowed 0.5,
+so **it does not ship; the v1 text model stays** (`notebooks/refit_symptom_head.py`, `models/fusion_results/names_refit.json`).
+Its validation-chosen setting leans harder on the text (λ 1.6 vs 1.0), which is what costs on vague text.
+
+The fresh set also gives the cleanest measure of what the shipped text model does: a clear description takes the
+photo's 75.4 % to 84.3 % (+8.9 pt), in all three scripts. Caveat: one author wrote both the generator's phrasings and
+these sentences, so real patients will be less textbook-like.
 
 ## Reproduce
 ```

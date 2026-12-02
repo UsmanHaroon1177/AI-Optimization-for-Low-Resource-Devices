@@ -309,3 +309,89 @@ VAGUE	heldout	ur	مجھے اس کے بارے میں بتائیں۔
 VAGUE	train	roman	meri jild par kuch masla hai
 VAGUE	train	roman	ye kya hai doctor sahab
 VAGUE	heldout	roman	jism par kuch nikla hua hai
+name_vitiligo	train	ur	مجھے پھلبہری ہے۔
+name_vitiligo	train	ur	یہ برص کی بیماری ہے۔
+name_vitiligo	train	ur	ڈاکٹر نے کہا تھا یہ وٹیلیگو ہے۔
+name_vitiligo	train	roman	mujhe phulbehri hai
+name_vitiligo	train	roman	yeh baras ki bimari hai
+name_vitiligo	heldout	ur	گھر والے کہتے ہیں پھلبہری ہو گئی ہے۔
+name_vitiligo	heldout	ur	لگتا ہے سفید داغ کی بیماری ہے۔
+name_vitiligo	heldout	ur	شاید برص ہے۔
+name_vitiligo	heldout	roman	log kehte hain phulbehri hai
+name_vitiligo	heldout	roman	shayad vitiligo hai
+name_melasma	train	ur	میرے چہرے پر چھائیاں ہیں۔
+name_melasma	train	ur	یہ کلف کے نشان ہیں۔
+name_melasma	train	ur	ڈاکٹر نے میلاسما بتایا تھا۔
+name_melasma	train	roman	chehre pe chhaiyan hain
+name_melasma	train	roman	doctor ne melasma bataya tha
+name_melasma	heldout	ur	لگتا ہے جھائیاں پڑ گئی ہیں۔
+name_melasma	heldout	ur	امی کہتی ہیں یہ چھائیاں ہیں۔
+name_melasma	heldout	ur	شاید پگمنٹیشن ہے۔
+name_melasma	heldout	roman	jhaiyan pad gayi hain
+name_melasma	heldout	roman	shayad pigmentation hai
+name_psoriasis	train	ur	مجھے چنبل ہے۔
+name_psoriasis	train	ur	ڈاکٹر نے سورائسس بتایا تھا۔
+name_psoriasis	train	ur	یہ چنبل کی بیماری ہے۔
+name_psoriasis	train	roman	mujhe chambal hai
+name_psoriasis	train	roman	doctor ne psoriasis bataya
+name_psoriasis	heldout	ur	سب کہتے ہیں یہ چنبل ہے۔
+name_psoriasis	heldout	ur	شاید سورائسس ہے۔
+name_psoriasis	heldout	ur	پرانا چنبل پھر سے نکل آیا ہے۔
+name_psoriasis	heldout	roman	log kehte hain chambal hai
+name_psoriasis	heldout	roman	purana psoriasis phir aa gaya
+name_eczema	train	ur	مجھے ایگزیما ہے۔
+name_eczema	train	ur	یہ ایگزیما کی بیماری ہے۔
+name_eczema	train	ur	ڈاکٹر نے ایٹوپک ڈرماٹائٹس بتایا تھا۔
+name_eczema	train	roman	mujhe eczema hai
+name_eczema	train	roman	eczema ki bimari hai
+name_eczema	heldout	ur	لگتا ہے ایگزیما ہو گیا ہے۔
+name_eczema	heldout	ur	بچپن والا ایگزیما پھر سے ہے۔
+name_eczema	heldout	ur	کسی نے کہا یہ ایگزیما ہے۔
+name_eczema	heldout	roman	lagta hai eczema hai
+name_eczema	heldout	roman	bachpan wala eczema wapis aa gaya
+name_tinea	train	ur	مجھے داد ہو گیا ہے۔
+name_tinea	train	ur	یہ فنگل انفیکشن ہے۔
+name_tinea	train	ur	یہ داد کھاج ہے۔
+name_tinea	train	roman	mujhe daad ho gaya hai
+name_tinea	train	roman	fungal infection hai
+name_tinea	heldout	ur	لگتا ہے داد ہے۔
+name_tinea	heldout	ur	گھر والے کہتے ہیں فنگس ہے۔
+name_tinea	heldout	ur	شاید رنگ ورم ہے۔
+name_tinea	heldout	roman	lagta hai daad hai
+name_tinea	heldout	roman	shayad fungus hai
+name_contact	train	ur	کسی چیز سے الرجی ہو گئی ہے۔
+name_contact	train	ur	یہ کسی چیز کا ری ایکشن ہے۔
+name_contact	train	ur	ڈاکٹر نے کانٹیکٹ ڈرماٹائٹس بتایا تھا۔
+name_contact	train	roman	kisi cheez se allergy ho gayi hai
+name_contact	train	roman	kisi cheez ka reaction hai
+name_contact	heldout	ur	لگتا ہے کسی چیز کے لگنے سے ری ایکشن ہوا ہے۔
+name_contact	heldout	ur	شاید کسی چیز کو چھونے سے الرجی ہوئی ہے۔
+name_contact	heldout	ur	یہ چھونے والی الرجی لگتی ہے۔
+name_contact	heldout	roman	lagta hai kisi cheez se reaction hua
+name_contact	heldout	roman	shayad touch allergy hai
+name_dandruff	train	ur	سر میں سکری ہے۔
+name_dandruff	train	ur	مجھے خشکی کی شکایت ہے۔
+name_dandruff	train	ur	ڈاکٹر نے سیبورک ڈرماٹائٹس بتایا تھا۔
+name_dandruff	train	roman	sar mein sikri hai
+name_dandruff	train	roman	khushki ki shikayat hai
+name_dandruff	heldout	ur	لگتا ہے یہ سکری ہے۔
+name_dandruff	heldout	ur	بہت زیادہ ڈینڈرف ہے۔
+name_dandruff	heldout	ur	شاید خشکی والی بیماری ہے۔
+name_dandruff	heldout	roman	bohat dandruff hai
+name_dandruff	heldout	roman	lagta hai sikri hai
+name_allergy	train	ur	مجھے الرجی ہے۔
+name_allergy	train	ur	یہ جلد کی الرجی ہے۔
+name_allergy	train	roman	mujhe allergy hai
+name_allergy	train	roman	skin allergy hai
+name_allergy	heldout	ur	لگتا ہے الرجی ہو گئی ہے۔
+name_allergy	heldout	ur	شاید الرجی ہے۔
+name_allergy	heldout	roman	lagta hai allergy hai
+name_allergy	heldout	roman	shayad allergy hai
+name_khaarish	train	ur	مجھے خارش کی بیماری ہے۔
+name_khaarish	train	ur	یہ کھاج ہے۔
+name_khaarish	train	roman	khaarish ki bimari hai
+name_khaarish	train	roman	yeh khaaj hai
+name_khaarish	heldout	ur	لگتا ہے کھجلی والی بیماری لگ گئی ہے۔
+name_khaarish	heldout	ur	شاید کھاج ہے۔
+name_khaarish	heldout	roman	lagta hai khujli wali bimari hai
+name_khaarish	heldout	roman	shayad khaaj hai

@@ -151,9 +151,10 @@ def main():
     ap.add_argument("--show", type=int, default=0, help="print N sample descriptions per class and exit")
     ap.add_argument("--blend", type=float, default=0.0, help="informativeness dial, 0 (textbook) .. 1 (none)")
     ap.add_argument("--labels", default="", help="label-file suffix, e.g. _v2 for .bench/labels/*_clean_v2.csv")
+    ap.add_argument("--tag", default="", help="appended to the output folder, e.g. _names -> blend_0.50_v2_names")
     a = ap.parse_args()
     gen, hand = Generator(a.blend), load_handwritten()
-    out = OUT / f"blend_{a.blend:.2f}{a.labels}"
+    out = OUT / f"blend_{a.blend:.2f}{a.labels}{a.tag}"
 
     if a.show:
         rng = random.Random(0)

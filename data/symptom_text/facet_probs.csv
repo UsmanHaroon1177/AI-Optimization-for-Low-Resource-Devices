@@ -47,3 +47,12 @@ loc_chest_back,,location,0.10,0.00,0.25,0.10,0.25,0.02,0.15,chest / back
 loc_lower_back,,location,0.02,0.00,0.25,0.02,0.05,0.00,0.00,lower back
 loc_neck,,location,0.10,0.02,0.05,0.20,0.15,0.20,0.05,neck
 loc_legs,,location,0.10,0.00,0.20,0.15,0.10,0.05,0.00,legs / shins
+name_vitiligo,name,name,0.35,0.00,0.00,0.00,0.01,0.00,0.00,patient names it: phulbehri / baras / safaid daagh / vitiligo
+name_melasma,name,name,0.00,0.40,0.00,0.00,0.01,0.01,0.00,chhaiyan / jhaiyan / kalaf / melasma / pigmentation
+name_psoriasis,name,name,0.00,0.00,0.30,0.03,0.01,0.00,0.03,chambal / psoriasis; sometimes said for eczema or scalp seb derm
+name_eczema,name,name,0.00,0.00,0.04,0.25,0.04,0.06,0.02,eczema; also said for contact dermatitis and others
+name_tinea,name,name,0.01,0.00,0.02,0.05,0.35,0.02,0.03,daad / daad khaaj / fungus / ringworm
+name_contact,name,name,0.00,0.00,0.00,0.05,0.01,0.30,0.00,allergy or reaction to something / contact dermatitis
+name_dandruff,name,name,0.00,0.00,0.06,0.02,0.01,0.00,0.35,sikri / khushki / dandruff / seborrheic dermatitis
+name_allergy,name,name,0.00,0.01,0.02,0.12,0.04,0.15,0.02,catch-all: allergy
+name_khaarish,name,name,0.00,0.00,0.02,0.08,0.08,0.05,0.02,catch-all: itching disease / khaaj
