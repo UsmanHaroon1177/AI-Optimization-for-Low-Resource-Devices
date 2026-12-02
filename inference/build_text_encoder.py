@@ -91,6 +91,10 @@ def main():
                "prompt": PROMPT, "dim": 768, "note": "8-bit, English+Urdu vocabulary; see build_text_encoder.py"},
               open(out / "meta.json", "w", encoding="utf-8"), indent=1)
     shutil.rmtree(dl, ignore_errors=True)
+    # onnx writes the external-data file owner-only (0600); the service may run as another user (the Docker image
+    # does), so make every file readable
+    for f in os.listdir(out):
+        os.chmod(out / f, 0o644)
     size = sum(os.path.getsize(out / f) for f in os.listdir(out)) / 2**20
     print(f"built {out} ({n_vocab} tokens, {size:.0f} MB, upstream revision {rev[:10]})")
 
