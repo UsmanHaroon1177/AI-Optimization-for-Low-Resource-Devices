@@ -18,7 +18,7 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 import psutil
-from fastapi import FastAPI, File, UploadFile
+from fastapi import FastAPI, File, Form, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from PIL import Image
@@ -33,6 +33,7 @@ from quality import (
     is_skin_image,
     is_too_blurry,
 )
+from symptom_fusion import SymptomHead, clean_text
 from whisper_onnx import ENCODER_FILE, WhisperOnnx, session_options
 
 # ── Config ────────────────────────────────────────────────────────────
@@ -45,6 +46,12 @@ HEATMAP_DIR = os.environ.get("HEATMAP_DIR", "./heatmaps")
 # Our whisper-small Urdu fine-tune (train_whisper_urdu.py) as int8 ONNX, the same files the PWA runs: 23.3 / 30.4 % WER
 # on FLEURS-100 / unseen Common Voice, against 23.6 / 29.8 % for the fp32 PyTorch model.
 ASR_MODEL_PATH = os.environ.get("ASR_MODEL_PATH", "./models/asr/whisper-small-urdu-onnx")
+# Symptom text (typed or transcribed) shifts the image prediction when both files are there: the English + Urdu
+# EmbeddingGemma 2 encoder (built by build_text_encoder.py, also at Docker build time) and the small text model
+# (notebooks/export_symptom_head.py). Without them, or with SYMPTOM_FUSION=0, /predict ignores symptom_text.
+TEXT_ENCODER_PATH = os.environ.get("TEXT_ENCODER_PATH", "./models/text/embeddinggemma-2-en-ur")
+SYMPTOM_HEAD_PATH = os.environ.get("SYMPTOM_HEAD_PATH", "./models/text/symptom_head_v1.json")
+SYMPTOM_FUSION = os.environ.get("SYMPTOM_FUSION", "1") != "0"
 PORT = int(os.environ.get("INFERENCE_PORT", 5001))
 THREADS = int(os.environ.get("INFERENCE_THREADS", min(4, os.cpu_count() or 1)))
 DEVICE = "cpu"
@@ -139,6 +146,21 @@ def warm_up():
         student.run(None, {"input": np.zeros((1, 3, IMG_SIZE, IMG_SIZE), np.float32)})
     if lesion_gate is not None:
         lesion_gate.run(None, {"input": np.zeros((1, 3, GATE_SIZE, GATE_SIZE), np.float32)})
+    if text_encoder is not None:
+        text_encoder.encode(["warm up"])
+
+
+text_encoder, symptom_head = None, None
+if SYMPTOM_FUSION and os.path.exists(os.path.join(TEXT_ENCODER_PATH, "model_quantized.onnx"))         and os.path.exists(SYMPTOM_HEAD_PATH):
+    from text_encoder import TextEncoder
+
+    print(f"Loading the symptom-text encoder from {TEXT_ENCODER_PATH} ...")
+    text_encoder = TextEncoder(TEXT_ENCODER_PATH, threads=THREADS)
+    symptom_head = SymptomHead(SYMPTOM_HEAD_PATH, CLASS_NAMES)
+    print(f"Symptom text fusion on ({symptom_head.version}, lambda {symptom_head.lam}).")
+else:
+    print("Symptom text fusion off: /predict uses the photo only "
+          f"(encoder at {TEXT_ENCODER_PATH}, text model at {SYMPTOM_HEAD_PATH}, SYMPTOM_FUSION={int(SYMPTOM_FUSION)}).")
 
 
 WARMED_UP = False
@@ -186,12 +208,13 @@ def health():
         "model_version": MODEL_VERSION,
         "model_loaded": MODEL_LOADED,
         "lesion_gate": lesion_gate is not None,
+        "symptom_fusion": symptom_head.version if symptom_head is not None else None,
         "warmed_up": WARMED_UP,
     }
 
 
 @app.post("/predict")
-async def predict(image: UploadFile = File(...)):
+async def predict(image: UploadFile = File(...), symptom_text: str | None = Form(None)):
     start_total = time.perf_counter()
     process = psutil.Process()
     ram_before = process.memory_info().rss / (1024 * 1024)
@@ -289,6 +312,33 @@ async def predict(image: UploadFile = File(...)):
         )
     status = assess_prediction(confidence_score, confidence_margin, entropy, energy)
 
+    # ── Phase 3b: symptom text ──
+    # The photo checks above stay image-only; the text then shifts the disease probabilities. The image-only result
+    # is kept in the response so the reviewer can see what the text changed.
+    text = clean_text(symptom_text)
+    text_used = text is not None and symptom_head is not None
+    image_only, heatmap_condition, text_ms = None, None, 0
+    if text_used:
+        start_text = time.perf_counter()
+        embedding = (await asyncio.to_thread(text_encoder.encode, [text]))[0]
+        fused = symptom_head.fuse(logits, embedding)
+        text_ms = int((time.perf_counter() - start_text) * 1000)
+        image_only = {
+            "top_condition": top_condition if status == "classified" else "No Disease / Inconclusive",
+            "confidence_score": round(confidence_score, 4),
+            "status": status,
+            "all_scores": all_scores,
+        }
+        heatmap_condition = top_condition  # the Grad-CAM shows where the image model looked for its own top class
+        all_scores = {name: round(float(fused[i]), 4) for i, name in enumerate(CLASS_NAMES)}
+        order = np.argsort(fused)[::-1]
+        top_condition = CLASS_NAMES[int(order[0])]
+        confidence_score = float(fused[order[0]])
+        confidence_margin = confidence_score - float(fused[order[1]])
+        entropy = entropy_from_probs(fused.tolist())
+        # energy stays the image's: whether the photo is in-distribution does not depend on the text
+        status = assess_prediction(confidence_score, confidence_margin, entropy, energy)
+
     # ── Phase 4: Grad-CAM explainability heatmap ──
     start_cam = time.perf_counter()
 
@@ -318,6 +368,7 @@ async def predict(image: UploadFile = File(...)):
         "not_lesion_probability": round(not_lesion_probability, 4) if not_lesion_probability is not None else None,
         "lesion_gate_probability": round(lesion_gate_probability, 4) if lesion_gate_probability is not None else None,
         "confidence_margin": round(confidence_margin, 3),
+        "text_encode_ms": text_ms,
     }
 
     return {
@@ -329,6 +380,8 @@ async def predict(image: UploadFile = File(...)):
         "heatmap_path": heatmap_filename,
         "inference_time_ms": max(1, total_server_time_ms),
         "telemetry": telemetry_data,
+        "text_used": text_used,
+        **({"image_only": image_only, "heatmap_condition": heatmap_condition} if text_used else {}),
     }
 
 
