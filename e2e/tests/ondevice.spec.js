@@ -47,7 +47,7 @@ test('screening works offline and uploads when the connection returns', async ({
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     const cache = await caches.open('skinsense-models-v1');
-    const dir = '/models/skin-v5';
+    const dir = '/models/skin-v6';
     await cache.addAll([`${dir}/meta.json`, `${dir}/student.onnx`]);
   });
 

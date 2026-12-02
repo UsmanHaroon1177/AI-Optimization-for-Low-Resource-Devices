@@ -12,9 +12,9 @@ import pytest
 from quality import is_lfs_pointer
 
 MODELS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models")
-STUDENT = os.path.join(MODELS, "student_clean_res320_s2_notlesion_v2.onnx")
+STUDENT = os.path.join(MODELS, "student_dualkd_eg2_v2_s2_notlesion.onnx")
 GATE = os.path.join(MODELS, "lesion_gate.onnx")
-PWA_STUDENT = os.path.join(MODELS, "..", "..", "client", "public", "models", "skin-v5", "student.onnx")
+PWA_STUDENT = os.path.join(MODELS, "..", "..", "client", "public", "models", "skin-v6", "student.onnx")
 
 
 def real(path):
@@ -44,7 +44,7 @@ class TestStudent:
     def test_success_matches_the_pytorch_checkpoint(self):
         torch = pytest.importorskip("torch")
         torchvision = pytest.importorskip("torchvision")
-        pth = os.path.join(MODELS, "student_clean_res320_s2_notlesion_v2.pth")
+        pth = os.path.join(MODELS, "student_dualkd_eg2_v2_s2_notlesion.pth")
         if not real(pth):
             pytest.skip("checkpoint not pulled from LFS")
         model = torchvision.models.mobilenet_v3_large(weights=None)

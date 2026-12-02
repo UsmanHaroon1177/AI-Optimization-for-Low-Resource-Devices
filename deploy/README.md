@@ -87,7 +87,7 @@ Phones need HTTPS: service workers (offline PWA) and the microphone only work in
 | `POSTGRES_PASSWORD` | required | Used by both `db` and `api`. Changing it after the first boot needs an `ALTER USER` in Postgres. |
 | `JWT_SECRET` | required | ≥32 random characters. Rotating it logs everyone out. |
 | `JWT_EXPIRES_IN` | `30m` | Session length. |
-| `MODEL_PATH` | `./models/student_clean_res320_s2_notlesion_v2.onnx` | Student model inside the inference image (8 outputs: 7 diseases + "not a skin lesion"). The input size comes from the model. |
+| `MODEL_PATH` | `./models/student_dualkd_eg2_v2_s2_notlesion.onnx` | Student model inside the inference image (8 outputs: 7 diseases + "not a skin lesion"). The input size comes from the model. |
 | `ASR_MODEL_PATH` | `./models/asr/whisper-small-urdu-onnx` | Only this Whisper is copied into the image (see `inference/.dockerignore`). |
 | `INFERENCE_THREADS` | `4` | ONNX Runtime threads per model. Set to the number of physical cores you can spare. |
 | `INFERENCE_MEM_LIMIT` | `4g` | Hard cap on the inference container. A 0.87 GB peak was measured natively; re-measure in Docker before lowering it. |

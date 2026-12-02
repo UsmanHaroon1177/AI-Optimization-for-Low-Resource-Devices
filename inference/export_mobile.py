@@ -68,12 +68,12 @@ def hook_gradcam(model, x, class_idx):  # server.py's GradCAM, for the parity ch
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--model", default=os.path.join(HERE, "models", "student_clean_res320_s2_notlesion_v2.pth"))
+    ap.add_argument("--model", default=os.path.join(HERE, "models", "student_dualkd_eg2_v2_s2_notlesion.pth"))
     ap.add_argument("--img-size", type=int, default=320)
-    ap.add_argument("--model-version", default="mnv3l-dualkd-clean320-notlesion-v4-onnx",
+    ap.add_argument("--model-version", default="mnv3l-dualkd-eg2-v2-320-notlesion-v5-onnx",
                     help="stored in predictions.model_version, VARCHAR(50); must contain 'onnx'")
-    ap.add_argument("--out-dir", default="skin-v5", help="folder under client/public/models; use a new one per model")
-    ap.add_argument("--test-csv", default=os.path.join(HERE, "..", ".bench", "labels", "test_clean.csv"))
+    ap.add_argument("--out-dir", default="skin-v6", help="folder under client/public/models; use a new one per model")
+    ap.add_argument("--test-csv", default=os.path.join(HERE, "..", ".bench", "labels", "test_clean_v2.csv"))
     args = ap.parse_args()
 
     state = torch.load(args.model, map_location="cpu", weights_only=True)

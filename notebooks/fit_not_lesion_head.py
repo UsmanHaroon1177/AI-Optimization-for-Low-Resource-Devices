@@ -67,7 +67,8 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--img-size", type=int, default=320)
-    ap.add_argument("--labels", default="../.bench/labels", help="folder with {train,val,test}_clean.csv")
+    ap.add_argument("--labels", default="../.bench/labels", help="folder with {train,val,test}_clean<suffix>.csv")
+    ap.add_argument("--label-suffix", default="", help="e.g. _v2 for the corrected labels ({split}_clean_v2.csv)")
     ap.add_argument("--negatives", default="../data/processed", help="folder with negatives_{train,val,test}.csv")
     ap.add_argument("--keep", type=float, default=0.99, help="threshold keeps this fraction of val lesions")
     args = ap.parse_args()
@@ -80,7 +81,7 @@ def main():
     last = m.classifier[3]
     W, b = last.weight.detach().cpu(), last.bias.detach().cpu()
 
-    pos = {s: pd.read_csv(f"{args.labels}/{s}_clean.csv").image_path for s in ["train", "val", "test"]}
+    pos = {s: pd.read_csv(f"{args.labels}/{s}_clean{args.label_suffix}.csv").image_path for s in ["train", "val", "test"]}
     neg = {s: pd.read_csv(f"{args.negatives}/negatives_{s}.csv").image_path for s in ["train", "val", "test"]}
     ext = sorted(glob.glob("../inference/test_images/negative/**/*.*", recursive=True))
     ext = [p for p in ext if p.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".bmp"))]
@@ -130,7 +131,7 @@ def main():
         print(f"  {label:42s} {r.sum():5d}/{len(r):5d} = {100 * r.mean():.2f}%")
     # Per disease: adding face photos to the negatives must not start rejecting Melasma (face photos too)
     for split in ["val", "test"]:
-        labels = pd.read_csv(f"{args.labels}/{split}_clean.csv").unified_label.values
+        labels = pd.read_csv(f"{args.labels}/{split}_clean{args.label_suffix}.csv").unified_label.values
         r = p[f"pos_{split}"] >= thr
         per = {c: f"{int(r[labels == c].sum())}/{int((labels == c).sum())}" for c in sorted(set(labels))}
         print(f"  {split} lesions rejected per class: {per}")

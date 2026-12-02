@@ -40,7 +40,7 @@ from whisper_onnx import ENCODER_FILE, WhisperOnnx, session_options
 # 74.58% test / 70.85 macro-F1 on the clean test set, plus an 8th "not a skin lesion" output fitted on its frozen
 # features (notebooks/fit_not_lesion_head.py), which leaves the 7 disease outputs - and accuracy - unchanged.
 # Same file as the PWA's model (export_mobile.py): it returns the logits and the Grad-CAM for the top disease.
-MODEL_PATH = os.environ.get("MODEL_PATH", "./models/student_clean_res320_s2_notlesion_v2.onnx")
+MODEL_PATH = os.environ.get("MODEL_PATH", "./models/student_dualkd_eg2_v2_s2_notlesion.onnx")
 HEATMAP_DIR = os.environ.get("HEATMAP_DIR", "./heatmaps")
 # Our whisper-small Urdu fine-tune (train_whisper_urdu.py) as int8 ONNX, the same files the PWA runs: 23.3 / 30.4 % WER
 # on FLEURS-100 / unseen Common Voice, against 23.6 / 29.8 % for the fp32 PyTorch model.
@@ -93,7 +93,7 @@ def create_heatmap_overlay(original_image, cam, alpha=0.4):
 
 # ── Load Models ───────────────────────────────────────────────────────
 # Deliberately without "onnx" in the name: the app reads that as "this ran on the phone" (ResultsPage, device-result).
-MODEL_VERSION = os.environ.get("MODEL_VERSION", "mobilenetv3-large-dualkd-clean320-notlesion-v4")
+MODEL_VERSION = os.environ.get("MODEL_VERSION", "mobilenetv3-large-dualkd-eg2-v2-notlesion-v5")
 print(f"Loading model from {MODEL_PATH} on {DEVICE} with {THREADS} threads...")
 if os.path.exists(MODEL_PATH) and is_lfs_pointer(MODEL_PATH):
     raise RuntimeError(
