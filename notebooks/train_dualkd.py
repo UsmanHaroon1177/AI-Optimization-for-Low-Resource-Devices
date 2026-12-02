@@ -13,6 +13,12 @@ Default teacher (--teacher): ../models/teacher_b3_split0926.pth (md5 d2ad9d93...
 .bench/models_before_retrain/teacher_final.pth predates the re-split (78.6% on today's test set - it has
 almost certainly seen test images) and must not be used.
 Writes ../models/student_large_clip_dualkd_<run>.pth and ../models/dualkd_<run>_results.json.
+
+Teacher mix (--kd-weights T,C,E, default 0.49,0.21,0 = the original dual-KD): B3 teacher, CLIP zero-shot and
+EmbeddingGemma 2 soft targets. The EG2 targets (--eg2-probs, from eg2_oof_teacher.py) are OUT-OF-FOLD probabilities of
+a linear probe on EG2 image embeddings, so they are genuinely soft on training images (an in-sample teacher would be
+near one-hot there - the October "better teacher, worse student" failure). A weight of 0 skips that teacher entirely.
+Final test evaluation runs with TF32 off (TF32 flips borderline images on this GPU; CPU and GPU then agree).
 """
 import argparse, json, os, random, time
 import numpy as np, pandas as pd, torch, torch.nn as nn, torch.nn.functional as F
@@ -98,8 +104,9 @@ class SkinDataset(Dataset):
 
 
 class DistillDataset(Dataset):
-    def __init__(self, csv_path, clip_probs, transform=train_transform):
+    def __init__(self, csv_path, clip_probs, transform=train_transform, eg2_probs=None):
         self.df, self.clip_probs, self.transform = pd.read_csv(csv_path), clip_probs, transform
+        self.eg2_probs = eg2_probs if eg2_probs is not None else torch.zeros_like(clip_probs)
 
     def __len__(self):
         return len(self.df)
@@ -107,7 +114,8 @@ class DistillDataset(Dataset):
     def __getitem__(self, idx):
         row = self.df.iloc[idx]
         image = load_rgb(row["image_path"])
-        return self.transform(image), b3_train_transform(image), self.clip_probs[idx], row["numeric_label"]
+        return (self.transform(image), b3_train_transform(image), self.clip_probs[idx], self.eg2_probs[idx],
+                row["numeric_label"])
 
 
 def build_teacher(pretrained=False):
@@ -124,7 +132,10 @@ def build_student(pretrained=True, num_classes=len(CLASS_NAMES)):
     return m
 
 
-def dual_kd_loss(student_logits, teacher_logits, clip_probs, labels):
+KD_W = {"teacher": ALPHA_TEACHER, "clip": ALPHA_CLIP, "eg2": 0.0}
+
+
+def dual_kd_loss(student_logits, teacher_logits, clip_probs, labels, eg2_probs=None):
     # KD only on lesion images, over the 7 disease logits. Without negatives every row is a lesion and the student
     # has exactly 7 logits, so this is the original loss unchanged.
     d = len(CLASS_NAMES)
@@ -133,11 +144,17 @@ def dual_kd_loss(student_logits, teacher_logits, clip_probs, labels):
     if not pos.any():
         return ALPHA_HARD * hard
     s = student_logits[pos, :d]
+    loss = ALPHA_HARD * hard
     n = pos.sum()
-    teacher_kd = F.kl_div(F.log_softmax(s / TEMPERATURE, dim=1), F.softmax(teacher_logits[pos] / TEMPERATURE, dim=1),
-                          reduction="sum") / n * TEMPERATURE ** 2
-    clip_kd = F.kl_div(F.log_softmax(s, dim=1), clip_probs[pos], reduction="sum") / n
-    return ALPHA_TEACHER * teacher_kd + ALPHA_CLIP * clip_kd + ALPHA_HARD * hard
+    if KD_W["teacher"]:
+        loss = loss + KD_W["teacher"] * F.kl_div(F.log_softmax(s / TEMPERATURE, dim=1),
+                                                 F.softmax(teacher_logits[pos] / TEMPERATURE, dim=1),
+                                                 reduction="sum") / n * TEMPERATURE ** 2
+    if KD_W["clip"]:
+        loss = loss + KD_W["clip"] * F.kl_div(F.log_softmax(s, dim=1), clip_probs[pos], reduction="sum") / n
+    if KD_W["eg2"] and eg2_probs is not None:
+        loss = loss + KD_W["eg2"] * F.kl_div(F.log_softmax(s, dim=1), eg2_probs[pos], reduction="sum") / n
+    return loss
 
 
 @torch.no_grad()
@@ -177,11 +194,19 @@ def main():
     ap.add_argument("--neg-train-csv", default="", help="adds an 8th class, NOT_LESION, from these images (image_path column)")
     ap.add_argument("--neg-val-csv", default="")
     ap.add_argument("--neg-test-csv", default="")
+    ap.add_argument("--kd-weights", default="", help="T,C,E weights for B3 teacher, CLIP, EmbeddingGemma 2 "
+                                                     "(default 0.49,0.21,0; hard-label weight stays 0.3)")
+    ap.add_argument("--eg2-probs", default="", help="npz from eg2_oof_teacher.py (paths, probs) for the train rows")
+    ap.add_argument("--min-epochs", type=int, default=0, help="early stopping cannot trigger before this epoch")
     args = ap.parse_args()
+    if args.kd_weights:
+        KD_W.update(zip(["teacher", "clip", "eg2"], map(float, args.kd_weights.split(","))))
+    if KD_W["eg2"] and not args.eg2_probs:
+        raise SystemExit("--kd-weights gives EmbeddingGemma 2 a weight but --eg2-probs is missing")
     random.seed(args.seed); np.random.seed(args.seed); torch.manual_seed(args.seed); torch.cuda.manual_seed_all(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ckpt = f"../models/student_large_clip_dualkd_{args.run_name}.pth"
-    print(f"run={args.run_name} train={args.train_csv} teacher={args.ens_teacher or args.teacher} mix={args.mix} seed={args.seed} img_size={args.img_size} device={device}", flush=True)
+    print(f"run={args.run_name} train={args.train_csv} teacher={args.ens_teacher or args.teacher} mix={args.mix} seed={args.seed} img_size={args.img_size} device={device} kd={KD_W}", flush=True)
     student_train_tf, student_val_tf = student_transforms(args.img_size)
     D = len(CLASS_NAMES)
     use_neg = bool(args.neg_train_csv)
@@ -241,7 +266,19 @@ def main():
         args.train_csv = smoke
     t0 = time.time()
     n_pos_train = len(pd.read_csv(args.train_csv))
-    clip_train, clip_test = clip_probs(args.train_csv), clip_probs(args.test_csv)
+    if KD_W["clip"]:
+        clip_train, clip_test = clip_probs(args.train_csv), clip_probs(args.test_csv)
+    else:  # CLIP not used: placeholders, never read by the loss
+        clip_train, clip_test = torch.zeros(n_pos_train, D), None
+    eg2_train = None
+    if KD_W["eg2"]:
+        z = np.load(args.eg2_probs, allow_pickle=True)
+        lut = dict(zip(z["paths"], z["probs"]))
+        rows = pd.read_csv(args.train_csv)["image_path"]
+        missing = [p for p in rows if p not in lut]
+        if missing:
+            raise SystemExit(f"{len(missing)} train rows have no EG2 probs, e.g. {missing[0]}")
+        eg2_train = torch.tensor(np.stack([lut[p] for p in rows]), dtype=torch.float32)
     if use_neg:  # CLIP targets exist for lesion rows only; negative rows get zeros, masked out in dual_kd_loss
         args.train_csv = with_negatives(args.train_csv, args.neg_train_csv, "train")
         clip_train = torch.cat([clip_train, torch.zeros(len(pd.read_csv(args.train_csv)) - n_pos_train, D)])
@@ -255,7 +292,8 @@ def main():
     sampler = WeightedRandomSampler((1.0 / counts)[labels], num_samples=epoch_len, replacement=True,
                                     generator=torch.Generator().manual_seed(args.seed))
     kw = dict(num_workers=args.workers, pin_memory=True, persistent_workers=args.workers > 0)
-    distill_loader = DataLoader(DistillDataset(args.train_csv, clip_train, student_train_tf), batch_size=16, sampler=sampler, **kw)
+    distill_loader = DataLoader(DistillDataset(args.train_csv, clip_train, student_train_tf, eg2_train), batch_size=16,
+                                sampler=sampler, **kw)
     val_loader = DataLoader(SkinDataset(with_negatives(args.val_csv, args.neg_val_csv, "val"), student_val_tf),
                             batch_size=32, shuffle=False, **kw)
     test_loader = DataLoader(SkinDataset(args.test_csv, student_val_tf), batch_size=32, shuffle=False, **kw)
@@ -266,8 +304,8 @@ def main():
     best, bad, history = float("inf"), 0, []
     for epoch in range(1, args.epochs + 1):
         t0 = time.time(); student.train(); run_loss = correct = total = 0
-        for s_img, t_img, cp, y in distill_loader:
-            s_img, t_img, cp, y = s_img.to(device), t_img.to(device), cp.to(device), y.to(device)
+        for s_img, t_img, cp, ep, y in distill_loader:
+            s_img, t_img, cp, ep, y = s_img.to(device), t_img.to(device), cp.to(device), ep.to(device), y.to(device)
             lam, perm = 1.0, None
             if args.mix != "none":
                 lam, perm = float(np.random.beta(args.mix_alpha, args.mix_alpha)), torch.randperm(y.size(0), device=device)
@@ -282,14 +320,15 @@ def main():
                         img[:, :, y1:y2, x1:x2] = img[perm][:, :, y1:y2, x1:x2]
                     lam = 1 - (y2 - y1) * (x2 - x1) / (H * W)
                 cp = lam * cp + (1 - lam) * cp[perm]
+                ep = lam * ep + (1 - lam) * ep[perm]
             opt.zero_grad()
             s_logits = student(s_img)
             with torch.no_grad():
-                t_logits = teacher_logits(s_img, t_img)
+                t_logits = teacher_logits(s_img, t_img) if KD_W["teacher"] else None
             # the KD terms already see mixed inputs/targets, so only the hard-label term needs the two labels
-            loss = dual_kd_loss(s_logits, t_logits, cp, y)
+            loss = dual_kd_loss(s_logits, t_logits, cp, y, ep)
             if perm is not None:
-                loss = lam * loss + (1 - lam) * dual_kd_loss(s_logits, t_logits, cp, y[perm])
+                loss = lam * loss + (1 - lam) * dual_kd_loss(s_logits, t_logits, cp, y[perm], ep)
             loss.backward(); opt.step()
             run_loss += loss.item(); correct += (s_logits.argmax(1) == y).sum().item(); total += y.size(0)
         vl, vy = logits_of(student, val_loader, device)
@@ -304,17 +343,22 @@ def main():
             bad += 1; mark = f" patience {bad}/{PATIENCE}"
         print(f"epoch {epoch} | train loss {run_loss / len(distill_loader):.4f} acc {100 * correct / total:.2f}% | "
               f"val loss {val_loss:.4f} acc {val_acc:.2f}% | {time.time() - t0:.0f}s{mark}", flush=True)
-        if bad >= PATIENCE:
+        if bad >= PATIENCE and epoch >= args.min_epochs:
             print(f"early stop at epoch {epoch}", flush=True); break
 
     student.load_state_dict(torch.load(ckpt, map_location=device, weights_only=True))
-    results = {"run": args.run_name, "train_csv": args.train_csv, "val_csv": args.val_csv, "test_csv": args.test_csv, "seed": args.seed, "teacher": args.teacher, "img_size": args.img_size,
+    torch.backends.cudnn.allow_tf32 = False; torch.backends.cuda.matmul.allow_tf32 = False  # exact final evaluation
+    vl, vy = logits_of(student, val_loader, device)
+    results = {"kd_weights": dict(KD_W), "eg2_probs": args.eg2_probs or None,
+               "val": report(vl[:, :D], vy) if not use_neg else None,"run": args.run_name, "train_csv": args.train_csv, "val_csv": args.val_csv, "test_csv": args.test_csv, "seed": args.seed, "teacher": args.teacher, "img_size": args.img_size,
                "mix": args.mix, "mix_alpha": args.mix_alpha if args.mix != "none" else None,
                "train_class_counts": dict(zip(CLASS_NAMES, counts.tolist())), "history": history,
                "num_classes": num_classes, "neg_train_csv": args.neg_train_csv or None,
                # lesion test images, forced to a disease (7 logits) - comparable with every earlier run
                "test": report(*(lambda lo, y: (lo[:, :D], y))(*logits_of(student, test_loader, device))),
-               "clip_alone_test_accuracy": round(100 * accuracy_score(pd.read_csv(args.test_csv)["numeric_label"], clip_test.argmax(1)), 2)}
+               "clip_alone_test_accuracy": (round(100 * accuracy_score(pd.read_csv(args.test_csv)["numeric_label"],
+                                                                      clip_test.argmax(1)), 2)
+                                            if clip_test is not None else None)}
     if use_neg:
         lo, _ = logits_of(student, test_loader, device)
         rejected = lo.argmax(1) == D
