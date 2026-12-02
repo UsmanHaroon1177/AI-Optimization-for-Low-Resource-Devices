@@ -2,10 +2,13 @@ const db = require('../models/db');
 const fs = require('fs');
 const path = require('path');
 const { heatmapUrl, DEVICE_HEATMAP_PREFIX } = require('../utils/heatmapUrl');
+const httpFetch = require('../utils/httpFetch');
 
 const INFERENCE_URL = process.env.INFERENCE_URL || 'http://localhost:5001';
 const INFERENCE_TIMEOUT_MS = parseInt(process.env.INFERENCE_TIMEOUT_MS, 10) || 12000;
 const MAX_INFERENCE_RETRIES = 2;
+// Same cap as the inference service (symptom_fusion.MAX_TEXT_CHARS).
+const MAX_SYMPTOM_TEXT_LENGTH = 2000;
 // In production a dead inference service must not turn into a fake diagnosis: return 503 so the PWA can run the
 // model on the device instead. Set ALLOW_MOCK_FALLBACK=true to keep the demo behaviour.
 const MOCK_FALLBACK_ENABLED = process.env.NODE_ENV !== 'production' || process.env.ALLOW_MOCK_FALLBACK === 'true';
@@ -246,11 +249,19 @@ async function runInference(req, res) {
     }
 
     const imagePath = caseResult.rows[0].file_path;
+    // The patient's symptom text (typed, or the transcript of their voice note) is combined with the photo.
+    const textResult = await db.query(
+      `SELECT vt.transcript_text FROM screening_cases sc
+       JOIN voice_transcripts vt ON sc.transcript_id = vt.transcript_id
+       WHERE sc.case_id::text = $1::text`,
+      [existingCase.case_id]
+    );
+    const symptomText = (textResult.rows[0]?.transcript_text || '').trim().slice(0, MAX_SYMPTOM_TEXT_LENGTH);
     let prediction;
     let isMock = false;
 
     try {
-      prediction = await callInferenceWithRetry(imagePath, MAX_INFERENCE_RETRIES);
+      prediction = await callInferenceWithRetry(imagePath, MAX_INFERENCE_RETRIES, symptomText);
     } catch (inferenceErr) {
       if (inferenceErr.status === 400 || inferenceErr.status === 413) {
         return res.status(inferenceErr.status).json({
@@ -300,9 +311,13 @@ async function runInference(req, res) {
 
 // Stores a prediction (server- or device-side) and its telemetry row, and links it to the case. Returns prediction_id.
 async function storePrediction(caseId, prediction, modelVersion) {
+  // With symptom text, top_condition / all_scores are the photo + text result and image_only the photo alone.
+  const imageOnly = prediction.text_used === true && validatePredictionShape(prediction.image_only)
+    ? prediction.image_only : null;
   const predResult = await db.query(
-    `INSERT INTO predictions (model_version, top_condition, confidence_score, all_scores, heatmap_path, inference_time_ms)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING prediction_id`,
+    `INSERT INTO predictions (model_version, top_condition, confidence_score, all_scores, heatmap_path, inference_time_ms,
+                              text_used, image_only_condition, image_only_confidence, image_only_scores)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING prediction_id`,
     [
       modelVersion,
       prediction.top_condition,
@@ -310,6 +325,10 @@ async function storePrediction(caseId, prediction, modelVersion) {
       JSON.stringify(prediction.all_scores),
       prediction.heatmap_path || null,
       prediction.inference_time_ms || 0,
+      imageOnly !== null,
+      imageOnly ? imageOnly.top_condition.slice(0, 100) : null,
+      imageOnly ? imageOnly.confidence_score : null,
+      imageOnly ? JSON.stringify(imageOnly.all_scores) : null,
     ]
   );
 
@@ -430,11 +449,11 @@ async function submitDeviceResult(req, res) {
   }
 }
 
-async function callInferenceWithRetry(imagePath, maxRetries = 2) {
+async function callInferenceWithRetry(imagePath, maxRetries = 2, symptomText = '') {
   let attempt = 0;
   while (attempt <= maxRetries) {
     try {
-      return await callInferenceService(imagePath);
+      return await callInferenceService(imagePath, symptomText);
     } catch (err) {
       if (err.status === 400 || err.status === 413) {
         throw err;
@@ -446,23 +465,23 @@ async function callInferenceWithRetry(imagePath, maxRetries = 2) {
   }
 }
 
-async function callInferenceService(imagePath) {
+async function callInferenceService(imagePath, symptomText = '') {
   const absolutePath = path.resolve(imagePath);
   if (!fs.existsSync(absolutePath)) {
     throw new Error(`Image file not found: ${absolutePath}`);
   }
 
   const FormData = require('form-data');
-  const fetch = (...args) => import('node-fetch').then(({ default: f }) => f(...args));
 
   const formData = new FormData();
   formData.append('image', fs.createReadStream(absolutePath));
+  if (symptomText) formData.append('symptom_text', symptomText);
 
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), INFERENCE_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${INFERENCE_URL}/predict`, {
+    const response = await httpFetch(`${INFERENCE_URL}/predict`, {
       method: 'POST',
       body: formData,
       headers: formData.getHeaders(),
@@ -500,7 +519,6 @@ async function callASRService(audioPath) {
   }
 
   const FormData = require('form-data');
-  const fetch = (...args) => import('node-fetch').then(({ default: f }) => f(...args));
 
   const fileBuffer = fs.readFileSync(absolutePath);
   const formData = new FormData();
@@ -518,7 +536,7 @@ async function callASRService(audioPath) {
   console.log(`[callASRService] Sending ${fileBuffer.length} bytes of audio to ${INFERENCE_URL}/transcribe ...`);
 
   try {
-    const response = await fetch(`${INFERENCE_URL}/transcribe`, {
+    const response = await httpFetch(`${INFERENCE_URL}/transcribe`, {
       method: 'POST',
       body: formData,
       headers: formData.getHeaders(),
@@ -551,6 +569,7 @@ async function getResults(req, res) {
 
     const caseResult = await db.query(
       `SELECT sc.*, p.top_condition, p.confidence_score, p.all_scores, p.heatmap_path, p.inference_time_ms, p.model_version,
+              p.text_used, p.image_only_condition, p.image_only_confidence, p.image_only_scores,
               vt.transcript_text, vt.language as transcript_language,
               cf.decision as clinician_decision, cf.corrected_diagnosis, cf.notes as clinician_notes,
               cf.created_at as reviewed_at, cu.username as reviewer_username
