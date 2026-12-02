@@ -1,0 +1,148 @@
+# Symptom text + image, and EmbeddingGemma 2 as a teacher — 2026-12-02
+
+Question: can the skin model use the patient's symptom description (typed or transcribed Urdu) as well as the photo,
+the way CLIP's text side was meant to? Text encoder: **EmbeddingGemma 2** (Google, 271M text parameters, 768-d
+embeddings, Urdu-capable), chosen in a bake-off against multilingual-e5-small and CLIP + NLLB translation.
+
+Every decision rule below was written down **before** the results it decides on
+([TEXT_FUSION_PREREGISTRATION.md](TEXT_FUSION_PREREGISTRATION.md), a copy of `.bench/pipeline/PREREGISTRATION.md`, with two dated amendments that disclose what had been seen when they were made).
+
+## Outcome
+
+| | Result | Ships? |
+|---|---|---|
+| Labels v2 (objective fixes only) | train 6,577 → 5,909, val 1,798 → 1,613, test 2,337 → 2,114 | yes (used for everything below) |
+| Student retrained with EmbeddingGemma 2 as an extra teacher | val 70.99 → **73.16 %**, test 74.08 → **75.40 %** (same v2 labels) | **yes**: new model `skin-v6` |
+| Symptom text fused with the image (4 designs) | no design met the ship criterion | **no**: `/predict` is unchanged |
+
+## 1. Labels v2
+
+A review of the training data (`.bench/labels/review/`) proposed 1,910 label changes. Only objectively checkable ones
+were applied automatically: filename terms that name a different condition, histology/microscopy slides, and duplicates.
+Debatable terms (candidiasis, tinea versicolor, intertrigo, angular cheilitis, keratolysis exfoliativa, prurigo
+nodularis, ichthyosis), visual-only proposals and unsure rows were left unchanged and are marked
+`PENDING user` in `decisions.csv` / `filename_terms.csv` for a human decision.
+
+## 2. Student retrain: which teachers
+
+MobileNetV3-Large, 320 px, distilled from the EfficientNet-B3 teacher plus a second soft-label source; 3 seeds per arm.
+The EmbeddingGemma 2 teacher is an out-of-fold linear probe on its image embeddings (zero-shot it was no better than
+CLIP: 29.9 vs 27 %).
+
+| Arm | Teachers (weights) | Val acc | Test acc | Macro-F1 | Seb Derm recall |
+|---|---|---|---|---|---|
+| A | B3 0.49 + CLIP 0.21 (October recipe) | 71.17 ± 0.97 | 73.20 ± 1.05 | 67.89 | 36.4 |
+| **B** | B3 0.49 + CLIP 0.105 + EG2 0.105 | 71.98 ± 1.04 | **74.55 ± 1.20** | **69.89** | **46.1** |
+| C | B3 0.49 + EG2 0.21 (no CLIP) | 72.66 ± 1.33 | 73.92 ± 1.68 | 68.24 | 38.2 |
+
+Rule (validation only): B if its mean val beats A by ≥ 0.5 pt (it did, +0.81), else C if within 0.3 of A, else A.
+Best-val seed of B: seed 2. It replaces the shipped student because its val accuracy is higher (73.16 vs 70.99).
+
+Shipped vs new, same test images (v2 labels):
+
+| Class (n) | Shipped | New |
+|---|---|---|
+| Vitiligo (121) | 90.9 | 90.1 |
+| Melasma (17) | 82.4 | 82.4 |
+| Psoriasis (317) | 71.0 | 70.0 |
+| Eczema (795) | 77.6 | 80.1 |
+| Tinea (649) | 76.0 | 78.6 |
+| Contact Dermatitis (160) | 58.8 | **51.2** |
+| Seborrheic Dermatitis (55) | 23.6 | **36.4** |
+| **All (2,114)** | **74.08** | **75.40** |
+
+Paired bootstrap of the test gain: +1.3 pt, 95 % CI [−0.3, +2.9]. It is a real but modest improvement: the arm and the
+seed were chosen on validation, and on test the interval just includes zero. Contact Dermatitis recall drops; Seborrheic
+Dermatitis, the weakest class, gains 13 points.
+
+Teachers do not fix the photo-source gap: on SCIN's crowd-sourced phone photos the new student is right 46 % of the
+time (shipped 44 %), against 77 % on the other sources.
+
+The not-a-lesion output and the guards were refitted and re-swept for the new student (section 4).
+
+## 3. Symptom text fusion
+
+### Text
+Real symptom descriptions paired with these photos do not exist, so descriptions were generated per image from a
+table of 49 clinical facets with P(facet | condition) (`data/symptom_text/`), in Urdu and Roman Urdu, with vague
+descriptions mixed in. Training and test use **disjoint wording pools**. An informativeness dial ("blend") mixes each
+condition's facet probabilities toward the average: a perfect text-only reader would score 77.7 / 64.0 / 54.9 / 46.0 %
+at blend 0 / 0.3 / 0.5 / 0.7. The primary level is 0.5 (a description that helps but is often ambiguous).
+
+Test conditions: **empty** (no text), **matched** (a held-out description of the true condition), **vague**,
+**handwritten** (56 sentences written separately, 8 per condition, not from the generator), **mismatched** (a
+description of a different condition).
+
+### Designs
+- **D0** image only (control).
+- **D1** residual head on the student's 512-d feature + the text embedding (adds to the student's logits only when text
+  is present, so no text = D0 exactly). Fitted on validation images.
+- **D2** D1 plus the EmbeddingGemma 2 image embedding.
+- **D3** Gemini's proposal: one interleaved EmbeddingGemma 2 embedding of image + "Patient reported symptoms: …"
+  → MLP.
+- **D4** late fusion: log p_image + λ · (log p_text − log prior), with a separate text-only classifier.
+
+Ship criterion at blend 0.5 (3-seed means): no text = D0; matched ≥ D0 + 2.0 pt with the bootstrap CI of the gain
+excluding 0; vague within ±1 pt; handwritten above D0; mismatched not more than 15 pt below D0.
+
+### Results, blend 0.5 (test, 2,114 images; D0 = 75.4 %)
+
+| Design | No text | Vague | Matched | Handwritten | Mismatched | Verdict |
+|---|---|---|---|---|---|---|
+| text only | — | 35.4 | 41.0 | 60.8 | 34.6 | — |
+| D1 | 75.4 | 76.0 | 76.0 | 76.1 | 75.9 | fail: matched gain CI [−0.1, 1.9] |
+| D2 | 75.4 | 75.9 | 76.0 | 76.1 | 76.0 | fail: CI [−0.2, 1.9] |
+| D4 | 75.4 | 73.6 | 75.4 | 79.9 | 72.9 | fail: matched +0, vague −1.8 |
+| D3 (Gemini) | 64.1 | 59.4 | 63.3 | 78.0 | 58.5 | fail: 11 pt below D0 without text |
+
+Blend 0, 0.3 and 0.7 give the same picture (`models/fusion_results/fusion_cache_v2_selected/RESULTS.md`).
+
+### Why it did not work
+1. **The text side cannot read new wording.** A classifier on EmbeddingGemma 2 text embeddings reaches 41 % on
+   held-out generated wording where a perfect reader gets 55 %. Fitted more freely, it memorises the training
+   phrasings and does worse on new ones. The image is already at 75 %, so a 41 % signal adds at most a point.
+2. **D1/D2 ignore the text.** Their matched, vague and mismatched scores are all within 0.6 pt of each other: a head
+   that cannot trust the text learns to leave the image prediction alone.
+3. **D3 throws the trained student away.** One general-purpose embedding of the photo is a much weaker skin
+   classifier (64 %) than the distilled MobileNet (75 %), and the text cannot make up 11 points.
+
+### The one positive signal, and why it is not enough
+D4 gains **+4.5 pt on the handwritten sentences** (79.9 vs 75.4), and at every blend level. Two caveats keep this from
+being evidence:
+- the same 56 handwritten sentences are used in validation, where D4's two settings (C, λ) were chosen;
+- 56 sentences written by one author with the facet table in mind are textbook descriptions, not patient speech.
+
+It does suggest the bottleneck is the text, not the fusion: clear, symptom-specific descriptions do help. The next
+step would be **real patient information**. SCIN, already one of our image sources, comes with each patient's own
+answers to a symptom questionnaire (texture, body parts, symptoms such as itching or bleeding, duration;
+`scin_cases.csv`). These are checkboxes, not free text, but they are real and paired with the photos, and they cover
+the phone-photo domain where the image model is weakest (46 %).
+
+## 4. Shipping the new student
+- **Not-a-lesion output** refitted on the frozen student (`notebooks/fit_not_lesion_head.py --label-suffix _v2`); the
+  7 disease outputs are unchanged. It rejects 1.1 % of test lesions (Melasma 0/17, so faces among the negatives do not
+  hurt it).
+- **Guard thresholds** re-swept the same way as in October (each keeps 99 % of validation lesions):
+  energy 2.25 → **2.31**, not-a-lesion 0.842 → **0.822** (`inference/quality.py`). Both models on the same images:
+
+  | Full guards | Synthetic accepted | Real non-skin accepted | Held-out non-lesions accepted | Curated lesions rejected | Test lesions rejected | Accuracy on accepted |
+  |---|---|---|---|---|---|---|
+  | skin-v5 (previous) | 0/36 | 13/172 | 185/2104 | 0/56 | 114/2114 | 75.20 % |
+  | **skin-v6 (new)** | 0/36 | **8/172** | **90/2104** | 1/56 | 124/2114 | **76.88 %** |
+
+  The one curated lesion is an Eczema photo read as Psoriasis at 30.0 %, which the low-confidence rule turns away.
+- **Export**: `client/public/models/skin-v6/` (new folder; `skin-v5` is untouched because `/models/*` is served as
+  immutable). ONNX vs PyTorch: max logit difference 8.6e-6; ONNX test accuracy 75.40 %. The server runs the same file
+  (`inference/models/student_dualkd_eg2_v2_s2_notlesion.onnx`), and `MODEL_VERSION` is
+  `mobilenetv3-large-dualkd-eg2-v2-notlesion-v5`. Rolling back is `MODEL_PATH` + the two threshold environment variables.
+
+## Reproduce
+```
+python data/symptom_text/generate_texts.py --blend 0.5 --labels _v2
+.bench/pipeline/jobs_v2.txt                         # 9 student runs (train_dualkd.py --kd-weights ... --eg2-probs ...)
+python notebooks/select_student.py
+python notebooks/cache_fusion_features.py --student <ckpt> --labels _v2 --out-dir models/fusion_cache_v2_selected
+python notebooks/embed_texts.py --labels _v2
+python notebooks/embed_interleaved.py --blend 0.50 --labels _v2
+python notebooks/train_fusion.py --cache models/fusion_cache_v2_selected --labels _v2
+```

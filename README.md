@@ -6,7 +6,7 @@ It runs in two ways:
 - **PC / server:** Docker Compose stack (PostgreSQL, Express API, FastAPI inference on ONNX Runtime, Caddy with HTTPS). See [deploy/README.md](deploy/README.md).
 - **Phone:** the web app installs as a PWA and runs **both** the skin model and our Urdu Whisper **on the device**, offline. Screenings done offline are kept on the phone and upload to the account when the connection returns.
 
-**Current model:** MobileNetV3-Large, 320×320 input, distilled from an EfficientNet-B3 teacher and CLIP. Honest accuracy on the leak-free test split: **73.70 ± 0.81 %** (3 seeds), top-3 96.6 %, macro-F1 70.4. It also has an 8th output, *not a skin lesion*: photos of animals, objects, scenes or textures are rejected with a "please retake" message instead of getting a diagnosis (about 4.5 % of non-lesion test photos, including close-up pets, still get through). The weekend that produced it (and why earlier numbers like 74.98 % were inflated) is written up in [documentation/WEEKEND_REPORT.md](documentation/WEEKEND_REPORT.md).
+**Current model (`skin-v6`, 2026-12-02):** MobileNetV3-Large, 320×320 input, distilled from an EfficientNet-B3 teacher, CLIP and EmbeddingGemma 2. On the corrected (v2) labels it scores **75.40 %** on the test split (the previous model: 74.08 % on the same images) and 73.16 % on validation; the recipe averages 74.55 ± 1.20 % over 3 seeds, top-3 96.5 %, macro-F1 69.9. It also has an 8th output, *not a skin lesion*: photos of animals, objects, scenes or textures are rejected with a "please retake" message instead of getting a diagnosis (about 4.3 % of held-out non-lesion photos, including close-up pets and faces, still get through). How it was chosen, and why symptom text is not fused into the prediction yet, is in [documentation/TEXT_FUSION.md](documentation/TEXT_FUSION.md); the October weekend that produced the previous model is in [documentation/WEEKEND_REPORT.md](documentation/WEEKEND_REPORT.md).
 
 > **Disclaimer:** SkinSense is a screening aid, not a diagnostic tool. It does not replace a qualified clinician.
 
@@ -135,6 +135,7 @@ See [documentation/TESTING.md](documentation/TESTING.md).
 - [Weekend report (2–5 Oct 2026): everything tested, changed, kept and dropped](documentation/WEEKEND_REPORT.md)
 - [Accuracy experiments](documentation/ACCURACY_EXPERIMENTS.md)
 - [ONNX migration: why, what changed and the measured results](documentation/ONNX_MIGRATION.md)
+- [Symptom text + image, and EmbeddingGemma 2 as a teacher (Dec 2026)](documentation/TEXT_FUSION.md)
 
 ## Project Status
 Deployable: server-side inference for PCs, and an installable PWA with fully on-device inference (image + speech) for phones. Open items (label clean-up, group-aware split, branches B/C benchmark rows) are listed at the end of the [weekend report](documentation/WEEKEND_REPORT.md#open-issues-and-next-steps).
