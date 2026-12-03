@@ -6,5 +6,15 @@ const MODEL_BASE = (import.meta.env.VITE_MODEL_BASE || '').replace(/\/+$/, '');
 export const SKIN_MODEL_DIR = `${MODEL_BASE}/models/skin-v6`;
 export const WHISPER_MODEL_ROOT = `${MODEL_BASE}/models/`;
 export const WHISPER_MODEL_ID = 'whisper-small-ur-v1';
+// Every file transformers.js loads for this model (dtype q8). Fetched up front, in resumable pieces, by asr.worker.js.
+export const WHISPER_FILES = [
+  'config.json',
+  'generation_config.json',
+  'preprocessor_config.json',
+  'tokenizer_config.json',
+  'tokenizer.json',
+  'onnx/encoder_model_quantized.onnx',
+  'onnx/decoder_model_merged_quantized.onnx',
+];
 export const ORT_WASM_PATH = '/ort/';
 export const MODEL_CACHE = 'skinsense-models-v1';
