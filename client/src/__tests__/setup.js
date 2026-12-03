@@ -78,6 +78,9 @@ global.OfflineAudioContext = MockOfflineAudioContext;
 global.URL.createObjectURL = vi.fn(() => 'blob:mock-url');
 global.URL.revokeObjectURL = vi.fn();
 
+// Node 20 has no global navigator (Node 21+ does), which matters for test files that run in the plain node environment.
+if (typeof global.navigator === 'undefined') global.navigator = {};
+
 Object.defineProperty(global.navigator, 'mediaDevices', {
   writable: true,
   value: {

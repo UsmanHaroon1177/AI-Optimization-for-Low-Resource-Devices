@@ -1,0 +1,99 @@
+# SkinSense backend for Azure (web app on Vercel): Postgres + API + inference + Caddy edge. No web/PWA container.
+#   cd deploy && cp azure.env.example .env   # edit it
+#   docker compose -f docker-compose.azure.yml up -d --build
+# See deploy/AZURE.md.
+name: skinsense
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: skinsense
+      POSTGRES_USER: skinsense
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs every migration in name order, only on the first boot of an empty volume.
+      - ../server/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skinsense -d skinsense"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 512m
+
+  inference:
+    build: ../inference
+    restart: unless-stopped
+    environment:
+      MODEL_PATH: ${MODEL_PATH:-./models/student_dualkd_eg2_v2_s2_notlesion.onnx}
+      ASR_MODEL_PATH: ${ASR_MODEL_PATH:-./models/asr/whisper-small-urdu-onnx}
+      INFERENCE_THREADS: ${INFERENCE_THREADS:-2}
+    volumes:
+      - heatmaps:/data/heatmaps
+    mem_limit: ${INFERENCE_MEM_LIMIT:-2g}
+
+  api:
+    build: ../server
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 5000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: skinsense
+      DB_USER: skinsense
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in deploy/.env}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-30m}
+      UPLOAD_DIR: /data/uploads
+      INFERENCE_URL: http://inference:5001
+      INFERENCE_TIMEOUT_MS: ${INFERENCE_TIMEOUT_MS:-60000}
+      # Absolute URLs, because the browser is on the Vercel origin.
+      PUBLIC_HEATMAP_BASE: https://${DOMAIN}/heatmaps
+      PUBLIC_API_ORIGIN: https://${DOMAIN}
+      # Comma-separated list of the Vercel URLs allowed to call this API.
+      CORS_ORIGIN: ${CORS_ORIGIN:?set CORS_ORIGIN (your Vercel URL) in deploy/.env}
+      TRUST_PROXY: 1
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+      inference:
+        condition: service_started
+    mem_limit: 512m
+
+  edge:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN to the VM's Azure DNS name}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile.azure:/etc/caddy/Caddyfile:ro
+      # Needs `git lfs pull`: the model files are LFS objects.
+      - ../client/public/models:/srv/models:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+    mem_limit: 128m
+
+volumes:
+  pgdata:
+  uploads:
+  heatmaps:
+  caddy_data:
+  caddy_config:
+
+# Azure's virtual network drops full-size packets from containers (pip/npm/apt hang). Lower MTU fixes it.
+# The Docker daemon needs the same: /etc/docker/daemon.json {"mtu": 1350}, then restart docker (see AZURE.md).
+networks:
+  default:
+    driver_opts:
+      com.docker.network.driver.mtu: "1350"
