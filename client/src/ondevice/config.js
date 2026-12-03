@@ -1,7 +1,10 @@
 // Where the PWA finds its on-device models. Paths are versioned because the reverse proxy serves /models/* as
 // immutable: ship a new model under a new folder name instead of overwriting files.
-export const SKIN_MODEL_DIR = '/models/skin-v6';
-export const WHISPER_MODEL_ROOT = '/models/';
+// VITE_MODEL_BASE moves the (~350 MB) model files to another origin (the backend VM) when the app itself is on Vercel.
+// Empty = same origin as the app.
+const MODEL_BASE = (import.meta.env.VITE_MODEL_BASE || '').replace(/\/+$/, '');
+export const SKIN_MODEL_DIR = `${MODEL_BASE}/models/skin-v6`;
+export const WHISPER_MODEL_ROOT = `${MODEL_BASE}/models/`;
 export const WHISPER_MODEL_ID = 'whisper-small-ur-v1';
 export const ORT_WASM_PATH = '/ort/';
 export const MODEL_CACHE = 'skinsense-models-v1';
