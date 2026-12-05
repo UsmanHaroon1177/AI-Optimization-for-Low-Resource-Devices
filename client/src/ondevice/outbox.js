@@ -58,6 +58,9 @@ async function uploadOnce(record) {
   const caseId = created.case_id;
 
   const img = new FormData();
+  // The consent answer in force when the photo was taken; records queued before consent existed leave it to the
+  // server, which then uses the patient's profile.
+  if (typeof record.trainingConsent === 'boolean') img.append('training_consent', String(record.trainingConsent));
   img.append('image', record.imageBlob, record.imageName || 'photo.jpg');
   await api.post(`/screening/${caseId}/upload-image`, img, { headers: { 'Content-Type': 'multipart/form-data' } });
 

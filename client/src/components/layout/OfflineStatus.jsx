@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CloudOff, UploadCloud } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { syncConsent, userIdOf } from '../../utils/trainingConsent';
 
 // Shows when the device is offline or has on-device screenings waiting, and uploads them as soon as it can.
 export default function OfflineStatus() {
   const { t } = useTranslation();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const userId = userIdOf(user);
   const [online, setOnline] = useState(navigator.onLine);
   const [pending, setPending] = useState(0);
 
@@ -14,6 +16,8 @@ export default function OfflineStatus() {
     if (typeof indexedDB === 'undefined') return undefined;
     let cancelled = false;
     async function refresh({ sync = true } = {}) {
+      // A consent answer given offline goes first, so a withdrawal reaches the server before queued photos do.
+      if (sync && navigator.onLine && isAuthenticated) await syncConsent(userId).catch(() => {});
       try {
         const outbox = await import('../../ondevice/outbox');
         if (sync && navigator.onLine && isAuthenticated) await outbox.syncOutbox();
@@ -43,7 +47,7 @@ export default function OfflineStatus() {
       window.removeEventListener('skinsense-outbox-changed', recount);
       clearInterval(timer);
     };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, userId]);
 
   if (online && pending === 0) return null;
   return (

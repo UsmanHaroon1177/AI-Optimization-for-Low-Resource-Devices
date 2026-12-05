@@ -3,7 +3,8 @@ FROM node:20-alpine
 
 ENV NODE_ENV=production \
     PORT=5000 \
-    UPLOAD_DIR=/data/uploads
+    UPLOAD_DIR=/data/uploads \
+    RETRAIN_DIR=/data/retraining
 
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -11,8 +12,9 @@ RUN npm ci --omit=dev && npm cache clean --force
 
 COPY server.js ./
 COPY src/ ./src/
+COPY scripts/ ./scripts/
 
-RUN mkdir -p /data/uploads && chown -R node:node /data
+RUN mkdir -p /data/uploads /data/retraining && chown -R node:node /data
 USER node
 
 EXPOSE 5000

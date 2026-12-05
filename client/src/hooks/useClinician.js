@@ -62,5 +62,11 @@ export function useClinician() {
     }
   }
 
-  return { loading, error, getStats, getCases, getCaseDetail, submitFeedback };
+  // Not tied to the loading flag: the dashboard shows it beside the case list and must not wait for it.
+  async function getRetrainingStatus() {
+    const res = await api.get('/clinician/retraining');
+    return res.data;
+  }
+
+  return { loading, error, getStats, getCases, getCaseDetail, submitFeedback, getRetrainingStatus };
 }

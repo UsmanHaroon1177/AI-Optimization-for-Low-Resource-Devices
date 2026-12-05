@@ -23,6 +23,8 @@ import {
   Type,
 } from 'lucide-react';
 import SymptomPrompts from '../components/screening/SymptomPrompts';
+import ConsentDialog from '../components/common/ConsentDialog';
+import { useTrainingConsent } from '../hooks/useTrainingConsent';
 
 const STEPS = ['upload', 'voice', 'analysis'];
 
@@ -69,6 +71,10 @@ export default function ScreeningPage() {
   const [deviceError, setDeviceError] = useState(null); // { code, msg }
   const [progressText, setProgressText] = useState('');
   const fileInputRef = useRef(null);
+  // Asked once, before the first photo is sent; true only if the patient agreed to retraining use.
+  const consent = useTrainingConsent();
+  const trainingConsent = consent.granted === true;
+  const consentPending = consent.status === 'loading' || consent.status === 'needed';
 
   function chooseMode(mode) {
     setModePref(mode);
@@ -151,7 +157,7 @@ export default function ScreeningPage() {
     try {
       const id = await createCase();
       setCaseId(id);
-      await uploadImage(id, imageFile);
+      await uploadImage(id, imageFile, trainingConsent);
       setStep(1);
     } catch {
       // Error handled by hook
@@ -177,6 +183,7 @@ export default function ScreeningPage() {
     const record = {
       imageBlob: imageFile,
       imageName: imageFile.name,
+      trainingConsent,
       audioBlob: useAudio ? audioBlob : null,
       transcript,
       language: voiceLang,
@@ -264,6 +271,8 @@ export default function ScreeningPage() {
 
   return (
     <div className="max-w-2xl mx-auto">
+      <ConsentDialog open={consent.status === 'needed'} onAnswer={consent.answer} />
+
       {/* ── Step Indicator ── */}
       <div className="flex items-center gap-2 mb-7" aria-label={t('screening.title')}>
         {STEPS.map((s, i) => (
@@ -390,7 +399,7 @@ export default function ScreeningPage() {
 
           <div className="flex justify-end mt-7">
             {progressText && <span className="text-meta text-ink-500 self-center me-3">{progressText}</span>}
-            <button onClick={goToVoice} disabled={!imageFile || busy} className="btn btn-primary">
+            <button onClick={goToVoice} disabled={!imageFile || busy || consentPending} className="btn btn-primary">
               {busy ? <Loader2 size={16} className="animate-spin" /> : null}
               {t('screening.next')} <ArrowRight size={16} />
             </button>

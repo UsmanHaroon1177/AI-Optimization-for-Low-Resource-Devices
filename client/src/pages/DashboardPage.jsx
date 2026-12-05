@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
 import { useScreening } from '../hooks/useScreening';
 import { getConfidenceLevel } from '../utils/imageValidation';
-import { Plus, Clock, ArrowRight, Activity, History } from 'lucide-react';
+import { useTrainingConsent } from '../hooks/useTrainingConsent';
+import ConsentDialog from '../components/common/ConsentDialog';
+import { Clock, ArrowRight, Activity, History, ShieldCheck } from 'lucide-react';
 
 export default function DashboardPage() {
   const { t } = useTranslation();
@@ -13,6 +15,8 @@ export default function DashboardPage() {
   const navigate = useNavigate();
   const [recent, setRecent] = useState([]);
   const [loading, setLoading] = useState(true);
+  const consent = useTrainingConsent();
+  const [changingConsent, setChangingConsent] = useState(false);
 
   useEffect(() => {
     getHistory()
@@ -103,6 +107,33 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
+
+      {/* Use of photos for retraining: the patient can change their answer at any time */}
+      {consent.status === 'answered' && (
+        <div className="panel panel-body flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-start gap-3 min-w-0">
+            <ShieldCheck size={18} className="text-ink-600 shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <h2 className="label m-0">{t('consent.dashboardTitle')}</h2>
+              <p className="text-body text-ink-800 m-0 mt-1">
+                {consent.granted ? t('consent.currentYes') : t('consent.currentNo')}
+              </p>
+            </div>
+          </div>
+          <button onClick={() => setChangingConsent(true)} className="btn btn-secondary">
+            {t('consent.change')}
+          </button>
+        </div>
+      )}
+      <ConsentDialog
+        open={changingConsent}
+        current={consent.granted}
+        onAnswer={async (granted) => {
+          await consent.answer(granted);
+          setChangingConsent(false);
+        }}
+        onCancel={() => setChangingConsent(false)}
+      />
     </div>
   );
 }

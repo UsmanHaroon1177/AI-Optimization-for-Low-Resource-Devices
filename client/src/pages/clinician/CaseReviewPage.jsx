@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { useClinician } from '../../hooks/useClinician';
 import { getConfidenceColor } from '../../utils/imageValidation';
 import SymptomFusionNote from '../../components/common/SymptomFusionNote';
+import { CONDITIONS, OTHER_CONDITION, splitDiagnosis } from '../../utils/conditions';
 import {
   ArrowLeft, Eye, EyeOff, User, FileText, Clock, CheckCircle2,
-  AlertTriangle, XCircle, PenLine, ShieldAlert, AlertCircle, Mic, Type
+  AlertTriangle, XCircle, PenLine, ShieldAlert, AlertCircle, Mic, Type, ShieldCheck, ShieldOff
 } from 'lucide-react';
 
 const LOW_CONFIDENCE_THRESHOLD = 0.5;
@@ -26,7 +27,10 @@ export default function CaseReviewPage() {
   const [showHeatmap, setShowHeatmap] = useState(true);
 
   const [decision, setDecision] = useState('');
-  const [correctedDiagnosis, setCorrectedDiagnosis] = useState('');
+  // One of the seven conditions, or OTHER_CONDITION with the diagnosis typed in otherDiagnosis
+  const [diagnosisChoice, setDiagnosisChoice] = useState('');
+  const [otherDiagnosis, setOtherDiagnosis] = useState('');
+  const correctedDiagnosis = diagnosisChoice === OTHER_CONDITION ? otherDiagnosis : diagnosisChoice;
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -40,7 +44,9 @@ export default function CaseReviewPage() {
           // Pre-fill existing feedback if present
           if (d.decision) {
             setDecision(d.decision);
-            setCorrectedDiagnosis(d.corrected_diagnosis || '');
+            const { choice, other } = splitDiagnosis(d.corrected_diagnosis);
+            setDiagnosisChoice(choice);
+            setOtherDiagnosis(other);
             setNotes(d.feedback_notes || '');
           }
         })
@@ -65,7 +71,7 @@ export default function CaseReviewPage() {
     try {
       await submitFeedback(caseId, {
         decision,
-        corrected_diagnosis: correctedDiagnosis.trim() || undefined,
+        corrected_diagnosis: decision === 'correct' ? correctedDiagnosis.trim() : undefined,
         notes: notes.trim() || undefined,
       });
       setSubmitted(true);
@@ -396,18 +402,49 @@ export default function CaseReviewPage() {
           {/* Corrected diagnosis — only show when decision is 'correct' */}
           {decision === 'correct' && (
             <div>
-              <label className="label mb-2">
+              <label htmlFor="corrected-diagnosis" className="label mb-2">
                 {t('clinician.feedback.correctedDiagnosis')} <span className="text-conf-critical">*</span>
               </label>
-              <input
-                type="text"
-                value={correctedDiagnosis}
-                onChange={(e) => setCorrectedDiagnosis(e.target.value)}
-                placeholder={t('clinician.feedback.correctedDiagnosisPlaceholder')}
+              <select
+                id="corrected-diagnosis"
+                value={diagnosisChoice}
+                onChange={(e) => setDiagnosisChoice(e.target.value)}
                 className="field"
-              />
+              >
+                <option value="">{t('clinician.feedback.chooseCondition')}</option>
+                {CONDITIONS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+                <option value={OTHER_CONDITION}>{t('clinician.feedback.otherCondition')}</option>
+              </select>
+              {diagnosisChoice === OTHER_CONDITION && (
+                <>
+                  <input
+                    type="text"
+                    value={otherDiagnosis}
+                    onChange={(e) => setOtherDiagnosis(e.target.value)}
+                    placeholder={t('clinician.feedback.correctedDiagnosisPlaceholder')}
+                    aria-label={t('clinician.feedback.otherCondition')}
+                    maxLength={200}
+                    className="field mt-2"
+                  />
+                  <p className="text-meta text-ink-500 mt-1.5 mb-0">{t('clinician.feedback.otherNotTrained')}</p>
+                </>
+              )}
             </div>
           )}
+
+          {/* Whether this review can become a retraining label */}
+          <div className="flex items-start gap-2 text-meta text-ink-600">
+            {data.training_consent ? (
+              <ShieldCheck size={15} className="text-conf-good shrink-0 mt-px" />
+            ) : (
+              <ShieldOff size={15} className="text-ink-500 shrink-0 mt-px" />
+            )}
+            <span>{data.training_consent ? t('clinician.feedback.consentYes') : t('clinician.feedback.consentNo')}</span>
+          </div>
 
           {/* Notes */}
           <div>
