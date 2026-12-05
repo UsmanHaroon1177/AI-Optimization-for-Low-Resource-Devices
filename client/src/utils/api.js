@@ -1,7 +1,8 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: '/api',
+  // Same-origin by default. When the PWA is hosted separately (Vercel) the build sets VITE_API_URL to the backend origin.
+  baseURL: `${(import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')}/api`,
   headers: { 'Content-Type': 'application/json' },
 });
 

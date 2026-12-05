@@ -3,7 +3,8 @@
 // Backend: WebAssembly. The int8 (q8) graph is not suited to the WebGPU backend - in testing it hung and crashed the
 // tab even on a desktop RTX GPU - and WebGPU support on phones is patchy anyway.
 import { pipeline, env } from '@huggingface/transformers';
-import { WHISPER_MODEL_ROOT, WHISPER_MODEL_ID, ORT_WASM_PATH } from './config';
+import { WHISPER_MODEL_ROOT, WHISPER_MODEL_ID, WHISPER_FILES, ORT_WASM_PATH } from './config';
+import { downloadAll, PART_CACHE } from './resumableDownload';
 
 env.allowRemoteModels = false;
 env.allowLocalModels = true;
@@ -17,19 +18,63 @@ env.backends.onnx.wasm.numThreads = self.crossOriginIsolated ? Math.min(4, navig
 
 let asrPromise = null;
 
+// Where transformers.js looks a file up in its cache: pathJoin(localModelPath, `${modelId}/${file}`).
+const fileUrl = (file) => `${WHISPER_MODEL_ROOT.replace(/\/$/, '')}/${WHISPER_MODEL_ID}/${file}`;
+
+// Fetch the model files in small resumable pieces first, so an interrupted download (phone asleep, app switched,
+// connection lost) continues instead of restarting, and report one combined progress figure. Best effort: when Cache
+// Storage or Range requests are unavailable, transformers.js downloads the files itself as before.
+let prefetched = false;
+async function prefetch() {
+  if (typeof caches === 'undefined') return;
+  try {
+    navigator.storage?.persist?.().catch(() => {});
+    await downloadAll(
+      WHISPER_FILES.map((f) => ({ url: fileUrl(f), cacheKey: fileUrl(f) })),
+      {
+        modelCache: await caches.open(env.cacheKey),
+        partCache: await caches.open(PART_CACHE),
+        onProgress: (loaded, total) => self.postMessage({ type: 'progress', file: 'whisper', loaded, total }),
+        fetchFn: (url, init) => fetch(url, init),
+      }
+    );
+    prefetched = true;
+  } catch (err) {
+    console.warn('Resumable model download failed, falling back to the default loader:', err);
+  }
+}
+
+// Fallback progress (when the resumable download did not run): combine transformers.js's per-file events so the
+// figure is one total that only grows, instead of jumping between files.
+const fileProgress = new Map();
+let highWater = 0;
+
 function load() {
   if (!asrPromise) {
     const progress_callback = (p) => {
-      if (p.status === 'progress') self.postMessage({ type: 'progress', file: p.file, loaded: p.loaded, total: p.total });
+      if (p.status !== 'progress' || prefetched) return;
+      fileProgress.set(p.file, { loaded: p.loaded, total: p.total });
+      let loaded = 0;
+      let total = 0;
+      for (const v of fileProgress.values()) {
+        loaded += v.loaded;
+        total += v.total;
+      }
+      highWater = Math.max(highWater, loaded);
+      self.postMessage({ type: 'progress', file: 'whisper', loaded: Math.min(highWater, total), total });
     };
-    asrPromise = pipeline('automatic-speech-recognition', WHISPER_MODEL_ID, {
-      dtype: 'q8',
-      device: 'wasm',
-      progress_callback,
-    }).catch((err) => {
-      asrPromise = null;
-      throw err;
-    });
+    asrPromise = prefetch()
+      .then(() =>
+        pipeline('automatic-speech-recognition', WHISPER_MODEL_ID, {
+          dtype: 'q8',
+          device: 'wasm',
+          progress_callback,
+        })
+      )
+      .catch((err) => {
+        asrPromise = null;
+        throw err;
+      });
   }
   return asrPromise;
 }

@@ -6,11 +6,13 @@ const INFERENCE_URL = process.env.INFERENCE_URL || 'http://localhost:5001';
 const PUBLIC_HEATMAP_BASE = process.env.PUBLIC_HEATMAP_BASE || `${INFERENCE_URL}/heatmaps`;
 const DEVICE_HEATMAP_PREFIX = 'device/';
 const DEVICE_HEATMAP_ROUTE = '/api/device-heatmaps';
+// Set when the web app is on a different origin than this API (Vercel + Azure): browsers then need absolute URLs.
+const PUBLIC_API_ORIGIN = (process.env.PUBLIC_API_ORIGIN || '').replace(/\/+$/, '');
 
 function heatmapUrl(heatmapPath) {
   if (!heatmapPath) return null;
   if (heatmapPath.startsWith(DEVICE_HEATMAP_PREFIX)) {
-    return `${DEVICE_HEATMAP_ROUTE}/${heatmapPath.slice(DEVICE_HEATMAP_PREFIX.length)}`;
+    return `${PUBLIC_API_ORIGIN}${DEVICE_HEATMAP_ROUTE}/${heatmapPath.slice(DEVICE_HEATMAP_PREFIX.length)}`;
   }
   return `${PUBLIC_HEATMAP_BASE}/${heatmapPath}`;
 }

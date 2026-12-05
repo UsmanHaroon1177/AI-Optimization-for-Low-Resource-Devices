@@ -4,11 +4,35 @@ let nextId = 1;
 const pending = new Map();
 const progressListeners = new Set();
 
+// Keep the screen on while the 330 MB model downloads: a sleeping phone suspends the page and stalls the download.
+// The lock is released a few seconds after the last progress message, and the browser drops it whenever the tab is
+// hidden, so the next progress message simply asks for it again.
+let wakeLock = null;
+let wakeTimer = null;
+function keepAwake() {
+  clearTimeout(wakeTimer);
+  wakeTimer = setTimeout(() => {
+    wakeLock?.release().catch(() => {});
+    wakeLock = null;
+  }, 5000);
+  if (wakeLock || !navigator.wakeLock) return;
+  navigator.wakeLock
+    .request('screen')
+    .then((lock) => {
+      wakeLock = lock;
+      lock.addEventListener('release', () => {
+        if (wakeLock === lock) wakeLock = null;
+      });
+    })
+    .catch(() => {});
+}
+
 function getWorker() {
   if (!worker) {
     worker = new Worker(new URL('./asr.worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data }) => {
       if (data.type === 'progress') {
+        keepAwake();
         progressListeners.forEach((fn) => fn(data));
         return;
       }
