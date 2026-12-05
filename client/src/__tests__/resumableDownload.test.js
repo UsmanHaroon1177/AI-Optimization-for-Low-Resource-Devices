@@ -90,12 +90,43 @@ describe('resumable model download', () => {
 
   test('files already in the cache are skipped', async () => {
     const modelCache = fakeCache();
-    await modelCache.put('a', new Response('x'));
     const server = fakeServer(SIZE);
+    await modelCache.put('a', new Response(server.bytes));
     const seen = [];
     await downloadAll([{ url: 'a', cacheKey: 'a' }], { modelCache, partCache: fakeCache(), fetchFn: server.fetchFn, wait: noWait, onProgress: (l, t) => seen.push([l, t]) });
-    expect(server.fetchFn).not.toHaveBeenCalled();
+    expect(server.calls).toEqual([]); // only the size check (HEAD), no download
     expect(seen).toEqual([]);
+  });
+
+  test('a cached copy of the wrong size is deleted and downloaded again', async () => {
+    // What the old "#part-N" keys produced: every piece was a copy of the first, so the file is 3 whole pieces long.
+    const server = fakeServer(SIZE);
+    const modelCache = fakeCache();
+    const firstPiece = server.bytes.slice(0, CHUNK_BYTES);
+    await modelCache.put('a', new Response(new Blob([firstPiece, firstPiece, firstPiece])));
+    await downloadAll([{ url: 'a', cacheKey: 'a' }], { modelCache, partCache: fakeCache(), fetchFn: server.fetchFn, wait: noWait, onProgress() {} });
+    expect(server.calls).toHaveLength(3);
+    const stored = new Uint8Array(await (await modelCache.match('a')).arrayBuffer());
+    expect(stored.length).toBe(SIZE);
+    expect(stored.every((v, i) => v === server.bytes[i])).toBe(true);
+  });
+
+  test('offline, a cached copy is kept because its size cannot be checked', async () => {
+    const modelCache = fakeCache();
+    await modelCache.put('a', new Response('x'));
+    const fetchFn = vi.fn(async () => {
+      throw new TypeError('offline');
+    });
+    await downloadAll([{ url: 'a', cacheKey: 'a' }], { modelCache, partCache: fakeCache(), fetchFn, wait: noWait, onProgress() {} });
+    expect(fetchFn).toHaveBeenCalledTimes(1); // the HEAD only
+    expect(await (await modelCache.match('a')).text()).toBe('x');
+  });
+
+  test('the stale piece left by the old fragment keys is cleaned up', async () => {
+    const partCache = fakeCache();
+    await partCache.put('u#part-10-0', new Response(new Uint8Array(4))); // stored under "u" once the fragment is ignored
+    await downloadFile({ url: 'u', cacheKey: 'k', size: 1000, modelCache: fakeCache(), partCache, onBytes() {}, fetchFn: fakeServer(1000).fetchFn, wait: noWait });
+    expect(partCache.m.size).toBe(0);
   });
 
   test('remoteSize returns null for a missing file', async () => {
@@ -195,9 +226,10 @@ describe('resumable model download', () => {
 
   test('already cached files do not count toward the total, so progress is for what is left', async () => {
     const modelCache = fakeCache();
-    await modelCache.put('a', new Response('x'));
+    const server = fakeServer(SIZE);
+    await modelCache.put('a', new Response(server.bytes));
     const seen = [];
-    await downloadAll([{ url: 'a', cacheKey: 'a' }, { url: 'b', cacheKey: 'b' }], { modelCache, partCache: fakeCache(), fetchFn: fakeServer(SIZE).fetchFn, wait: noWait, onProgress: (l, t) => seen.push([l, t]) });
+    await downloadAll([{ url: 'a', cacheKey: 'a' }, { url: 'b', cacheKey: 'b' }], { modelCache, partCache: fakeCache(), fetchFn: server.fetchFn, wait: noWait, onProgress: (l, t) => seen.push([l, t]) });
     expect(seen.at(-1)).toEqual([SIZE, SIZE]);
   });
 });
