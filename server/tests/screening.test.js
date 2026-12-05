@@ -92,6 +92,7 @@ describe('POST /api/screening/:caseId/upload-image', () => {
   it('SUCCESS: uploads a JPEG and returns image_id', async () => {
     db.query
       .mockResolvedValueOnce({ rows: [{ case_id: CASE_ID, patient_id: 10, image_id: null }] }) // ownership check
+      .mockResolvedValueOnce({ rows: [{ training_consent: null }] }) // patient's consent on the profile
       .mockResolvedValueOnce({ rows: [{ image_id: 42 }] }) // insert image
       .mockResolvedValueOnce({ rows: [] }); // update case
 
@@ -109,6 +110,7 @@ describe('POST /api/screening/:caseId/upload-image', () => {
     const pngHeader = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
     db.query
       .mockResolvedValueOnce({ rows: [{ case_id: CASE_ID, patient_id: 10, image_id: null }] }) // ownership check
+      .mockResolvedValueOnce({ rows: [{ training_consent: null }] }) // patient's consent on the profile
       .mockResolvedValueOnce({ rows: [{ image_id: 43 }] }) // insert image
       .mockResolvedValueOnce({ rows: [] }); // update case
 

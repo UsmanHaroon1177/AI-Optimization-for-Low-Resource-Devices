@@ -206,7 +206,12 @@
       "correctedDiagnosisRequired": "Please provide the corrected diagnosis.",
       "submitFailed": "Failed to submit feedback. Please try again.",
       "alreadyReviewed": "This case was already reviewed by {{reviewer}}. You can update the decision below.",
-      "you": "you"
+      "you": "you",
+      "chooseCondition": "Choose a condition",
+      "otherCondition": "Other (not one of the seven)",
+      "otherNotTrained": "Conditions outside the seven are saved with the case but are not used to retrain the model.",
+      "consentYes": "The patient agreed that this photo may be used for training. Accepting or correcting the result adds it to the next retraining batch.",
+      "consentNo": "The patient did not agree to this photo being used for training. Your review is saved, but the photo will not be used to retrain the model."
     },
     "history": {
       "title": "Case History",
@@ -218,6 +223,14 @@
         "dispute": "Disputed",
         "correct": "Corrected"
       }
+    },
+    "retraining": {
+      "title": "Retraining data",
+      "corrected": "Corrected photos waiting",
+      "confirmed": "{{count}} confirmed photos are also waiting.",
+      "schedule": "A batch is made when the target is reached, or every {{days}} days.",
+      "lastBatch": "Last batch: {{date}}, {{count}} photos.",
+      "noBatch": "No retraining batch has been made yet."
     }
   },
   "offline": {
@@ -292,5 +305,20 @@
       "homeToo": "Someone at home has the same thing.",
       "family": "Others in my family have this disease."
     }
+  },
+  "consent": {
+    "title": "May we keep your photos to improve SkinSense?",
+    "body": "A doctor checks screening results. If you agree, the photos you upload from now on can be kept together with the doctor's diagnosis and used to retrain SkinSense, so that it becomes more accurate.",
+    "pointAlwaysUsed": "Whatever you choose, your photo is always used for your own screening and the doctor's review. This question is only about training.",
+    "pointPrivate": "Your name, username and contact details are never stored with the training photos.",
+    "pointNoEffect": "Saying no does not change your screening, your result or the doctor's review.",
+    "pointChange": "You can change your answer at any time on the home page. If you withdraw, your photos are removed from the training data; a model that was already trained with them cannot unlearn them.",
+    "agree": "Yes, I agree",
+    "decline": "No, don't use my photos",
+    "currentYes": "You agreed that your photos may be used to improve SkinSense.",
+    "currentNo": "You chose not to let your photos be used to improve SkinSense.",
+    "saveFailed": "Your answer could not be saved. Please try again.",
+    "dashboardTitle": "Use of your photos",
+    "change": "Change"
   }
 }

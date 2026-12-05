@@ -4,6 +4,7 @@ const dns = require('dns').promises;
 const db = require('../models/db');
 const config = require('../config');
 const { addToBlacklist } = require('../models/tokenBlacklist');
+const { removePatientSamples } = require('../services/retraining');
 
 async function isEmailDomainValid(email) {
   const domain = email.split('@')[1];
@@ -169,10 +170,61 @@ async function getProfile(req, res) {
     res.json({
       ...userResult.rows[0],
       profile: profileResult.rows[0] || null,
+      // The consent wording now in force; the app asks again when the patient answered an older one.
+      ...(role === 'patient' ? { current_consent_version: config.consentVersion } : {}),
     });
   } catch (err) {
     console.error('Profile error:', err);
     res.status(500).json({ error: 'Failed to fetch profile' });
+  }
+}
+
+// The patient's answer to "may photos you upload be used to improve the model?". Withdrawing also takes back every
+// earlier photo: their cases stop being eligible and copies already in retraining batches are deleted.
+async function setTrainingConsent(req, res) {
+  try {
+    const { userId, role } = req.user;
+    if (role !== 'patient') {
+      return res.status(403).json({ error: 'Only patients give consent for their photos' });
+    }
+    const { granted } = req.body || {};
+    if (typeof granted !== 'boolean') {
+      return res.status(400).json({ error: 'granted must be true or false' });
+    }
+
+    const updated = await db.query(
+      `UPDATE patient_profiles
+          SET training_consent = $1, training_consent_at = CURRENT_TIMESTAMP, training_consent_version = $2
+        WHERE patient_id = $3
+        RETURNING training_consent, training_consent_at, training_consent_version`,
+      [granted, config.consentVersion, userId]
+    );
+    if (updated.rows.length === 0) {
+      return res.status(404).json({ error: 'Patient profile not found' });
+    }
+    await db.query('INSERT INTO consent_events (patient_id, granted, consent_version) VALUES ($1, $2, $3)', [
+      userId,
+      granted,
+      config.consentVersion,
+    ]);
+
+    let removed = 0;
+    if (!granted) {
+      await db.query('UPDATE screening_cases SET training_consent = FALSE WHERE patient_id = $1', [userId]);
+      removed = await removePatientSamples(userId);
+    }
+
+    await db.query('INSERT INTO audit_logs (user_id, action, entity_type, entity_id) VALUES ($1, $2, $3, $4)', [
+      userId,
+      granted ? 'training_consent_granted' : 'training_consent_withdrawn',
+      'user',
+      userId,
+    ]);
+
+    res.json({ ...updated.rows[0], removed_from_retraining: removed });
+  } catch (err) {
+    console.error('Training consent error:', err);
+    res.status(500).json({ error: 'Failed to save consent' });
   }
 }
 
@@ -207,4 +259,4 @@ async function logout(req, res) {
   }
 }
 
-module.exports = { register, login, getProfile, logout };
+module.exports = { register, login, getProfile, logout, setTrainingConsent };

@@ -56,8 +56,13 @@ services:
       # Comma-separated list of the Vercel URLs allowed to call this API.
       CORS_ORIGIN: ${CORS_ORIGIN:?set CORS_ORIGIN (your Vercel URL) in deploy/.env}
       TRUST_PROXY: 1
+      # Retraining batches from clinician-reviewed, consented photos (documentation/RETRAINING.md).
+      RETRAIN_DIR: /data/retraining
+      RETRAIN_MIN_CORRECTIONS: ${RETRAIN_MIN_CORRECTIONS:-1000}
+      RETRAIN_INTERVAL_DAYS: ${RETRAIN_INTERVAL_DAYS:-30}
     volumes:
       - uploads:/data/uploads
+      - retraining:/data/retraining
     depends_on:
       db:
         condition: service_healthy
@@ -87,6 +92,7 @@ services:
 volumes:
   pgdata:
   uploads:
+  retraining:
   heatmaps:
   caddy_data:
   caddy_config:

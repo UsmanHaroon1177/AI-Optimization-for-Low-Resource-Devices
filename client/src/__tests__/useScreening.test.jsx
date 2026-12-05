@@ -142,6 +142,24 @@ describe('uploadImage()', () => {
 
     expect(result.current.error).toBe('Image upload failed');
   });
+
+  it("SUCCESS: sends the patient's consent answer with the photo", async () => {
+    const file = new File(['img'], 'skin.jpg', { type: 'image/jpeg' });
+    const { result } = renderHook(() => useScreening());
+    for (const consent of [true, false]) {
+      api.post.mockResolvedValueOnce({ data: { image_id: 1 } });
+      await act(async () => { await result.current.uploadImage('case-1', file, consent); });
+      expect(api.post.mock.lastCall[1].get('training_consent')).toBe(String(consent));
+    }
+  });
+
+  it('EDGE: with no answer, no consent field is sent and the server uses the profile', async () => {
+    api.post.mockResolvedValueOnce({ data: { image_id: 1 } });
+    const file = new File(['img'], 'skin.jpg', { type: 'image/jpeg' });
+    const { result } = renderHook(() => useScreening());
+    await act(async () => { await result.current.uploadImage('case-1', file); });
+    expect(api.post.mock.lastCall[1].has('training_consent')).toBe(false);
+  });
 });
 
 // ─── submitVoice ─────────────────────────────────────────────────────────────

@@ -1,6 +1,8 @@
 const db = require('../models/db');
 
 const { heatmapUrl } = require('../utils/heatmapUrl');
+const { CONDITIONS, canonicalCondition } = require('../utils/conditions');
+const retraining = require('../services/retraining');
 
 async function getCases(req, res) {
   try {
@@ -105,6 +107,13 @@ async function submitFeedback(req, res) {
     if (decision === 'correct' && !corrected_diagnosis?.trim()) {
       return res.status(400).json({ error: 'corrected_diagnosis is required when decision is correct.' });
     }
+    if (typeof corrected_diagnosis === 'string' && corrected_diagnosis.trim().length > 200) {
+      return res.status(400).json({ error: 'corrected_diagnosis must be at most 200 characters.' });
+    }
+    // One of the seven conditions is stored under its exact name, so the photo can be used as a training label;
+    // anything else ("Other") is kept as typed and is not used for retraining.
+    const diagnosis =
+      decision === 'correct' ? canonicalCondition(corrected_diagnosis) || corrected_diagnosis.trim() : null;
 
     const caseCheck = await db.query(
       'SELECT case_id FROM screening_cases WHERE case_id = $1',
@@ -125,13 +134,13 @@ async function submitFeedback(req, res) {
         `UPDATE clinician_feedback
          SET clinician_id = $1, decision = $2, corrected_diagnosis = $3, notes = $4, created_at = CURRENT_TIMESTAMP
          WHERE case_id = $5`,
-        [clinicianId, decision, corrected_diagnosis?.trim() || null, notes?.trim() || null, caseId]
+        [clinicianId, decision, diagnosis, notes?.trim() || null, caseId]
       );
     } else {
       await db.query(
         `INSERT INTO clinician_feedback (case_id, clinician_id, decision, corrected_diagnosis, notes)
          VALUES ($1, $2, $3, $4, $5)`,
-        [caseId, clinicianId, decision, corrected_diagnosis?.trim() || null, notes?.trim() || null]
+        [caseId, clinicianId, decision, diagnosis, notes?.trim() || null]
       );
     }
 
@@ -147,7 +156,7 @@ async function submitFeedback(req, res) {
       [clinicianId, `clinician_${decision}`, 'screening_case', caseId]
     );
 
-    res.json({ success: true, message: 'Feedback submitted successfully.' });
+    res.json({ success: true, message: 'Feedback submitted successfully.', corrected_diagnosis: diagnosis });
   } catch (err) {
     console.error('submitFeedback error:', err);
     res.status(500).json({ error: 'Failed to submit feedback' });
@@ -186,4 +195,27 @@ async function getStats(req, res) {
   }
 }
 
-module.exports = { getCases, getCaseDetail, submitFeedback, getStats };
+// How many reviewed, consented photos wait for the next retraining batch, and when the last one was made.
+async function getRetrainingStatus(req, res) {
+  try {
+    const status = await retraining.getStatus();
+    // The folder is a server path; clinicians see only the batch's number, date and size.
+    const last = status.last_batch;
+    res.json({
+      ...status,
+      last_batch: last && {
+        batch_id: last.batch_id,
+        trigger_reason: last.trigger_reason,
+        corrected_count: last.corrected_count,
+        confirmed_count: last.confirmed_count,
+        created_at: last.created_at,
+      },
+      conditions: CONDITIONS,
+    });
+  } catch (err) {
+    console.error('getRetrainingStatus error:', err);
+    res.status(500).json({ error: 'Failed to fetch retraining status' });
+  }
+}
+
+module.exports = { getCases, getCaseDetail, submitFeedback, getStats, getRetrainingStatus };
