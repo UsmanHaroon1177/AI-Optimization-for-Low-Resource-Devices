@@ -166,8 +166,9 @@ Known limits, stated plainly:
 
 Safeguards: the photo checks never see the text; with no text the response is exactly the photo-only one; the
 response and the database keep the photo-only result beside the combined one, and the result screens show both
-("Photo alone: Eczema (59%)"); `SYMPTOM_FUSION=0` turns it off without a rebuild. The phone's offline path stays
-photo-only. Cost on the server: about 0.3 s per screening with text (4 CPU threads) and the 242 MB encoder in memory
+("Photo alone: Eczema (59%)"); `SYMPTOM_FUSION=0` turns it off without a rebuild. The phone does the same offline with
+the same encoder and text model (one-time 250 MB download; token ids and embeddings identical to the server's, text
+shift within 4e-6). Cost on the server: about 0.3 s per screening with text (4 CPU threads) and the 242 MB encoder in memory
 (0.72 GB working set for the whole service).
 
 ## 6. Expanding the text vocabulary with condition names (2026-12-02)

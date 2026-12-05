@@ -190,8 +190,13 @@ of the voice note) at the inference step. When the text is non-empty and the tex
   one with `"text_used": false`.
 
 Measured on 2,114 test images: photo only 75.4 %; with a handwritten Urdu description 79.8 %, English 81.0 %; with a
-vague description 73.6 %. Details and caveats: [TEXT_FUSION.md](TEXT_FUSION.md). The phone (offline) path stays
-photo-only.
+vague description 73.6 %. Details and caveats: [TEXT_FUSION.md](TEXT_FUSION.md).
+
+The phone does the same offline (`client/src/ondevice/symptomText*.js`, `symptomFusion.js`): the same encoder files
+(`/models/symptom-text-v1/`, downloaded once, ~250 MB) and text model run in a worker with ONNX Runtime Web; token ids
+and embeddings match the Python path exactly (`client/scripts/check_symptom_text_parity.mjs`). The uploaded result
+carries `text_used` and `image_only`, stored like a server result. Offline without the model downloaded yet, the
+phone's result stays photo-only.
 
 ### 3. End-to-end test
 1. Open http://localhost:5173

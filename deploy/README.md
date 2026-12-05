@@ -71,7 +71,7 @@ Phones need HTTPS: service workers (offline PWA) and the microphone only work in
 
 1. Open `https://<DOMAIN>` in Chrome (Android) or Safari (iOS) and sign in.
 2. Install it: Chrome menu → *Install app* / *Add to Home screen*; Safari share sheet → *Add to Home Screen*.
-3. Run one screening while online. That caches the app shell (~15 MB including the ONNX Runtime) and the skin model (13 MB). The first voice note downloads Whisper once (330 MB), so do it on Wi-Fi.
+3. Run one screening while online. That caches the app shell (~15 MB including the ONNX Runtime) and the skin model (13 MB). The first screening with symptom text downloads the symptom-text model once (250 MB), and the first voice note downloads Whisper once (330 MB), so do both on Wi-Fi. All together: about 28 MB for photo screening, 270 MB with symptom text, 585 MB with offline voice too.
 4. From then on, screening (photo + voice) works with no connection. Results are stored on the phone and upload to the account automatically when it is back online. A banner shows how many are waiting.
 
 - **Where it runs:** on phones the screening page defaults to *This phone*, on desktops to *Server*; users can switch. If the server's inference is down, the app falls back to the phone.
@@ -120,9 +120,10 @@ docker compose exec -T db psql -U skinsense -d skinsense < ../server/migrations/
 Migration 005 (December 2026) adds the photo-only result and a `text_used` flag to `predictions`; the API needs it
 before it can store a screening.
 
-**Building the inference image needs internet access:** the symptom-text encoder (EmbeddingGemma 2, 8-bit, English +
-Urdu vocabulary) is downloaded from Hugging Face at a pinned revision and trimmed during `docker compose build`
-(`inference/Dockerfile`, stage 1), so it is not in Git.
+**Building the inference and web images needs internet access:** the symptom-text encoder (EmbeddingGemma 2, 8-bit,
+English + Urdu vocabulary) is downloaded from Hugging Face at a pinned revision and trimmed during `docker compose build`
+(`inference/Dockerfile` stage 1 for the server; `client/Dockerfile` stage `symptom-text` for the phone's copy, served at
+`/models/symptom-text-v1/`), so it is not in Git.
 
 **Backups:**
 
