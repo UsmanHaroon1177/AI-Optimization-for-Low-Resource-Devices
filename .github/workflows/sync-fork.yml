@@ -1,0 +1,39 @@
+# Keeps this fork, which Vercel deploys the web app from, in sync with the team repo.
+# Every 15 minutes: if the team repo's newest commit on main passed its CI, it is merged into this fork's main, and
+# Vercel redeploys. A commit whose CI failed or is still running is not synced (the Azure VM follows the same rule).
+# Limitation: GitHub does not let this workflow's token bring in changes to .github/workflows files. When the team
+# repo changes one, this run fails (you get an email) and "Sync fork" must be clicked once on GitHub.
+name: Sync with the team repo
+
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: sync-fork
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Merge the team repo's main once its CI passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          upstream=$(gh api "repos/$REPO" -q .parent.full_name)
+          sha=$(gh api "repos/$upstream/commits/main" -q .sha)
+          state=$(gh api "repos/$upstream/commits/$sha/check-runs?per_page=100" -q '
+            if (.check_runs | length) == 0 or any(.check_runs[]; .status != "completed") then "pending"
+            elif all(.check_runs[]; .conclusion == "success" or .conclusion == "skipped" or .conclusion == "neutral") then "success"
+            else "failure" end')
+          echo "$upstream main is ${sha:0:7}; its CI: $state"
+          if [ "$state" != "success" ]; then
+            echo "Not syncing until its CI has passed."
+            exit 0
+          fi
+          gh api -X POST "repos/$REPO/merge-upstream" -f branch=main -q .message
