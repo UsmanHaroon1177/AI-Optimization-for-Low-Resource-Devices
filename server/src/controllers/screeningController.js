@@ -54,6 +54,18 @@ function validatePredictionShape(data) {
   return true;
 }
 
+// May this photo be used for retraining? The app sends the answer the patient gave when the photo was taken (offline
+// screenings upload later), and the profile's standing answer applies when it does not. Either way, a patient who
+// has declined or withdrawn on their profile is never counted as agreeing.
+async function resolveTrainingConsent(patientId, sent) {
+  const { rows } = await db.query('SELECT training_consent FROM patient_profiles WHERE patient_id = $1', [patientId]);
+  const onProfile = rows[0]?.training_consent ?? null;
+  if (onProfile === false) return false;
+  if (sent === 'true' || sent === true) return true;
+  if (sent === 'false' || sent === false) return false;
+  return onProfile === true;
+}
+
 // ── Screening Endpoints ─────────────────────────────────────────────────
 
 async function createScreening(req, res) {
@@ -89,6 +101,7 @@ async function uploadImage(req, res) {
 
     // Enforce ownership
     const existingCase = await verifyCaseOwnership(caseId, req.user.userId);
+    const trainingConsent = await resolveTrainingConsent(req.user.userId, req.body?.training_consent);
 
     const imageResult = await db.query(
       `INSERT INTO images (file_path, file_size, format, width, height)
@@ -97,11 +110,11 @@ async function uploadImage(req, res) {
     );
 
     await db.query(
-      'UPDATE screening_cases SET image_id = $1, updated_at = CURRENT_TIMESTAMP WHERE case_id::text = $2::text',
-      [imageResult.rows[0].image_id, existingCase.case_id]
+      'UPDATE screening_cases SET image_id = $1, training_consent = $2, updated_at = CURRENT_TIMESTAMP WHERE case_id::text = $3::text',
+      [imageResult.rows[0].image_id, trainingConsent, existingCase.case_id]
     );
 
-    res.json({ image_id: imageResult.rows[0].image_id, message: 'Image uploaded' });
+    res.json({ image_id: imageResult.rows[0].image_id, training_consent: trainingConsent, message: 'Image uploaded' });
   } catch (err) {
     if (err.status) {
       return res.status(err.status).json({ error: err.message, code: err.code });

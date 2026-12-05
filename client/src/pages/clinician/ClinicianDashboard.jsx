@@ -9,12 +9,16 @@ import { LayoutDashboard, Clock, CheckCircle, AlertCircle, ChevronRight } from '
 export default function ClinicianDashboard() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const { getCases, getStats, loading } = useClinician();
+  const { getCases, getStats, getRetrainingStatus, loading } = useClinician();
   const [pendingCases, setPendingCases] = useState([]);
   const [stats, setStats] = useState(null);
   const [error, setError] = useState(null);
+  const [retraining, setRetraining] = useState(null);
 
   useEffect(() => {
+    getRetrainingStatus()
+      .then(setRetraining)
+      .catch(() => {}); // optional panel: the dashboard works without it
     Promise.all([
       getCases('pending'),
       getStats(),
@@ -66,6 +70,8 @@ export default function ClinicianDashboard() {
         </div>
       )}
 
+      {retraining && <RetrainingPanel status={retraining} t={t} />}
+
       {/* Pending cases list */}
       <div className="panel">
         <div className="panel-head">
@@ -96,6 +102,49 @@ export default function ClinicianDashboard() {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+// Reviewed photos (with the patient's consent) waiting for the next retraining batch.
+function RetrainingPanel({ status, t }) {
+  const { pending_corrected: corrected, pending_confirmed: confirmed, min_corrections: target, last_batch: last } = status;
+  const pct = target > 0 ? Math.min(100, (100 * corrected) / target) : 0;
+  return (
+    <div className="panel panel-body space-y-3">
+      <h2 className="label m-0">{t('clinician.retraining.title')}</h2>
+      {target > 0 && (
+        <div>
+          <div className="flex items-baseline justify-between gap-3">
+            <span className="text-body text-ink-800">{t('clinician.retraining.corrected')}</span>
+            <span className="text-body font-semibold text-ink-950 tnum">
+              {corrected} / {target}
+            </span>
+          </div>
+          <div
+            className="h-1.5 bg-wash overflow-hidden mt-1.5"
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={target}
+            aria-valuenow={corrected}
+            aria-label={t('clinician.retraining.corrected')}
+          >
+            <div className="h-full bg-brand-700" style={{ width: `${pct}%` }} />
+          </div>
+        </div>
+      )}
+      <p className="text-meta text-ink-600 m-0">
+        {t('clinician.retraining.confirmed', { count: confirmed })}{' '}
+        {status.interval_days > 0 && t('clinician.retraining.schedule', { days: status.interval_days })}
+      </p>
+      <p className="text-meta text-ink-500 m-0">
+        {last
+          ? t('clinician.retraining.lastBatch', {
+              date: new Date(last.created_at).toLocaleDateString(),
+              count: last.corrected_count + last.confirmed_count,
+            })
+          : t('clinician.retraining.noBatch')}
+      </p>
     </div>
   );
 }

@@ -93,6 +93,8 @@ Phones need HTTPS: service workers (offline PWA) and the microphone only work in
 | `INFERENCE_MEM_LIMIT` | `4g` | Hard cap on the inference container. A 0.87 GB peak was measured natively before the symptom-text encoder (it adds the 242 MB encoder; 0.72 GB working set idle with everything loaded); re-measure in Docker before lowering it. |
 | `SYMPTOM_FUSION` | `1` | `0` makes `/predict` ignore symptom text (photo only), e.g. to roll the text fusion back without a rebuild. |
 | `INFERENCE_TIMEOUT_MS` | `60000` | API → inference timeout. CPU Whisper on a long voice note can take tens of seconds. |
+| `RETRAIN_MIN_CORRECTIONS` | `1000` | A retraining batch is made once this many clinician-corrected, consented photos are waiting. `0` turns this rule off. See `documentation/RETRAINING.md`. |
+| `RETRAIN_INTERVAL_DAYS` | `30` | …or once this many days have passed since the last batch, if any photo is waiting. `0` turns this rule off. |
 
 ## Operating it
 
@@ -119,6 +121,22 @@ docker compose exec -T db psql -U skinsense -d skinsense < ../server/migrations/
 
 Migration 005 (December 2026) adds the photo-only result and a `text_used` flag to `predictions`; the API needs it
 before it can store a screening.
+
+Migration 006 (December 2026) adds the patient's consent for retraining and the retraining batches; the API needs it
+before it can store an uploaded photo:
+
+```bash
+docker compose exec -T db psql -U skinsense -d skinsense < ../server/migrations/006_training_consent_and_retraining.sql
+```
+
+**Retraining batches** of clinician-reviewed photos that patients agreed to share are written to the `retraining`
+volume (`/data/retraining` in the `api` container). The API checks once a day; to look or make one by hand:
+
+```bash
+docker compose exec api node scripts/retraining.js status
+docker compose exec api node scripts/retraining.js run --force
+docker compose cp api:/data/retraining ./retraining-export   # copy the batches out for training
+```
 
 **Building the inference image needs internet access:** the symptom-text encoder (EmbeddingGemma 2, 8-bit, English +
 Urdu vocabulary) is downloaded from Hugging Face at a pinned revision and trimmed during `docker compose build`

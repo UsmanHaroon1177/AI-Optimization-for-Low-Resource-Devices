@@ -92,7 +92,7 @@ docker compose -f docker-compose.azure.yml ps        # wait for inference to sho
 curl https://<DOMAIN>/api/health                      # should answer once the certificate is issued
 ```
 
-On a fresh server all migrations (001 to 005) run automatically on first boot of the empty database.
+On a fresh server all migrations (001 to 006) run automatically on first boot of the empty database.
 
 ## 5. Deploy the web app on Vercel
 
@@ -120,6 +120,16 @@ cd skinsense && git pull && git lfs pull && cd deploy && docker compose -f docke
 ```
 
 The Vercel app redeploys by itself on every push to `main`.
+
+A new migration is not applied to an existing database by itself. Apply it before starting the new API, e.g. 006
+(retraining consent, December 2026), which the API needs before it can store an uploaded photo:
+
+```bash
+docker compose -f docker-compose.azure.yml exec -T db psql -U skinsense -d skinsense < ../server/migrations/006_training_consent_and_retraining.sql
+```
+
+Retraining batches (`documentation/RETRAINING.md`) are written to the `retraining` volume. To see what is waiting:
+`docker compose -f docker-compose.azure.yml exec api node scripts/retraining.js status`.
 
 ## Backups (it holds patient data)
 

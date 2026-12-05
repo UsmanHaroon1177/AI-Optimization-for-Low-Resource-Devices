@@ -13,3 +13,4 @@ if (!fs.existsSync(testUploadDir)) {
   fs.mkdirSync(testUploadDir, { recursive: true });
 }
 process.env.UPLOAD_DIR = testUploadDir;
+process.env.RETRAIN_DIR = path.join(os.tmpdir(), 'skinsense-test-retraining');

@@ -33,12 +33,15 @@ export function useScreening() {
     }
   }
 
-  async function uploadImage(id, file) {
+  // trainingConsent: the patient's answer to the consent pop-up (true only if they agreed to the photo being kept
+  // for retraining). Left out, the server uses the answer on their profile.
+  async function uploadImage(id, file, trainingConsent) {
     setLoading(true);
     setError(null);
     setErrorCode(null);
     try {
       const formData = new FormData();
+      if (typeof trainingConsent === 'boolean') formData.append('training_consent', String(trainingConsent));
       formData.append('image', file);
       const res = await api.post(`/screening/${id}/upload-image`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
