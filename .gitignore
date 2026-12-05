@@ -53,9 +53,14 @@ inference/htmlcov/
 # Logs
 *.log
 
+# Local scratch copies of Claude Code session scripts (not for the repo)
+/experiments/scratch-*/
+
 # Editors & OS artifacts
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
+# Claude related JSON settings
+.claude/

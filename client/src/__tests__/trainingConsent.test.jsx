@@ -158,7 +158,10 @@ describe('ConsentDialog', () => {
     expect(screen.getByText(/always used for your own screening/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /yes, i agree/i }));
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith(true));
-    fireEvent.click(screen.getByRole('button', { name: /don't use my photos/i }));
+    // Both buttons stay disabled while an answer is being saved; wait for that to finish before the second answer.
+    const decline = screen.getByRole('button', { name: /don't use my photos/i });
+    await waitFor(() => expect(decline).toBeEnabled());
+    fireEvent.click(decline);
     await waitFor(() => expect(onAnswer).toHaveBeenCalledWith(false));
   });
 

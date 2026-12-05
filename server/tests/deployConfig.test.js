@@ -147,3 +147,48 @@ describe('migration 005 (symptom text fusion)', () => {
     for (const c of ['image_only_condition', 'image_only_confidence', 'image_only_scores']) expect(migration).toContain(c);
   });
 });
+
+describe('autodeploy.sh (pushes to main deploy themselves)', () => {
+  const script = read('deploy', 'autodeploy.sh');
+
+  test('the whole script is parsed before it runs, so a deploy that pulls a new version cannot change it mid-run', () => {
+    expect(script.trimEnd().split('\n').pop()).toBe('main "$@"; exit $?');
+  });
+
+  test('is valid bash with Unix line endings (the VM runs it as checked out)', () => {
+    expect(read('.gitattributes')).toMatch(/^\*\.sh text eol=lf$/m);
+    if (process.platform === 'win32') return; // Windows checkouts convert line endings; CI runs on Linux
+    expect(fs.readFileSync(path.join(root, 'deploy', 'autodeploy.sh'), 'utf8')).not.toContain('\r');
+    const { status, stderr } = require('child_process').spawnSync('bash', ['-n', path.join(root, 'deploy', 'autodeploy.sh')]);
+    expect(stderr.toString()).toBe('');
+    expect(status).toBe(0);
+  });
+
+  test('waits for the services the compose file defines, and only deploys commits whose CI passed', () => {
+    for (const name of ['api', 'inference', 'edge', 'db']) {
+      expect(service(name)).not.toBe('');
+      expect(script).toContain(`'^${name} `);
+    }
+    expect(script).toMatch(/check-runs/);
+    expect(script).toMatch(/failure\)[\s\S]*not deploying/);
+  });
+
+  test('backs up the database before migrating, and stops a migration at its first error', () => {
+    const body = script.slice(script.indexOf('\ndeploy() {'));
+    expect(body.indexOf('backup_db')).toBeLessThan(body.indexOf('apply_migrations'));
+    expect(body.indexOf('apply_migrations')).toBeLessThan(body.indexOf('compose up'));
+    expect(script).toMatch(/psql -v ON_ERROR_STOP=1/);
+  });
+
+  test('migrations are applied in name order, so their names must be numbered and unique', () => {
+    const names = fs.readdirSync(path.join(root, 'server', 'migrations')).filter((n) => n.endsWith('.sql'));
+    for (const n of names) expect(n).toMatch(/^\d{3}_[a-z0-9_]+\.sql$/);
+    const numbers = names.map((n) => n.slice(0, 3));
+    expect(new Set(numbers).size).toBe(numbers.length);
+  });
+
+  test('builds the phone model into the folder the app downloads from', () => {
+    const appDir = read('client', 'src', 'ondevice', 'config.js').match(/models\/(symptom-text-v\d+)/)[1];
+    expect(script).toContain(`client/public/models/${appDir}`);
+  });
+});
