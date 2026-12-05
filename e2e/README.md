@@ -16,7 +16,7 @@ These tests drive the real PWA in a phone-sized browser against the real backend
 
 Playwright builds `client/` and serves it on `http://localhost:4173`, with `/api` proxied to `https://localhost` (`E2E_API_URL`). `http://localhost` counts as a secure context, so the service worker and offline mode work. Caddy's self-signed `https://localhost` would block them.
 
-The tests use the Edge already installed on Windows (`E2E_CHANNEL=msedge`). To use Playwright's own Chromium instead, set `E2E_CHANNEL=` (empty) and run `npx playwright install chromium`. On failure, traces and screenshots go to `test-results/`; open the report with `npm run report`.
+The tests use the Edge already installed on Windows (`E2E_CHANNEL=msedge`), or any Chromium-based browser via `E2E_BROWSER_PATH` (e.g. Helium or Brave: the path to its executable; it runs in a temporary profile). To use Playwright's own Chromium instead, set `E2E_CHANNEL=` (empty) and run `npx playwright install chromium`. On failure, traces and screenshots go to `test-results/`; open the report with `npm run report`.
 
 ## Test data
 

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { LESION_IMAGE, NON_LESION_IMAGE, signIn, startOnDeviceScreening } from './helpers.js';
+import { LESION_IMAGE, NON_LESION_IMAGE, TINEA_IMAGE, signIn, startOnDeviceScreening } from './helpers.js';
 
 // The phone path of the PWA: the skin model runs in the browser (ONNX Runtime Web) and results reach the server.
 
@@ -37,6 +37,23 @@ test('a lesion photo is screened on the device and saved to the account', async 
   const heatmap = page.locator('img[alt="Grad-CAM Heatmap"]');
   await expect(heatmap).toBeVisible();
   expect(await heatmap.evaluate((img) => img.naturalWidth)).toBe(320);
+});
+
+test('symptoms entered on the phone change the on-device result and both results are saved', async ({ page }) => {
+  test.skip(!TINEA_IMAGE, 'no local Tinea photo (set E2E_TINEA_IMAGE)');
+  test.setTimeout(300_000); // first run downloads the ~250 MB symptom-text model
+  await startOnDeviceScreening(page, TINEA_IMAGE);
+  await expect(page.getByText('Describe Your Symptoms')).toBeVisible();
+  for (const answer of ['Groin / thighs', 'A lot', 'Ring-shaped', 'Someone at home has it too']) {
+    await page.getByRole('button', { name: answer, exact: true }).click();
+  }
+  await expect(page.locator('textarea')).toHaveValue(/groin and inner thighs.*itches a lot.*ring-shaped.*Someone at home/);
+  await page.getByRole('button', { name: /Run Analysis/ }).click();
+
+  await page.waitForURL(/\/results\/\d+$/, { timeout: 240_000 });
+  await expect(page.getByText('Analysed on this device')).toBeVisible();
+  await expect(page.getByText('Based on your photo and the symptoms you described.')).toBeVisible();
+  await expect(page.getByText(/^Photo alone: .+ \(\d+%\)$/)).toBeVisible();
 });
 
 test('screening works offline and uploads when the connection returns', async ({ page, context }) => {

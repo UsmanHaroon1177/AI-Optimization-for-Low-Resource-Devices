@@ -26,6 +26,8 @@ function firstFile(dir) {
 // inference/test_images/positive/ set; tests that need one are skipped otherwise.
 export const LESION_IMAGE =
   process.env.E2E_LESION_IMAGE || firstFile(path.join(REPO, 'inference', 'test_images', 'positive', 'Vitiligo'));
+export const TINEA_IMAGE =
+  process.env.E2E_TINEA_IMAGE || firstFile(path.join(REPO, 'inference', 'test_images', 'positive', 'Tinea'));
 export const NON_LESION_IMAGE = path.join(FIXTURES, 'non_lesion_photo.jpg');
 export const URDU_AUDIO =
   process.env.E2E_AUDIO || path.join(REPO, 'data', 'raw', 'asr', 'symptoms_tts', 'clean', 's00.wav');
