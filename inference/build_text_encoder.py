@@ -11,6 +11,8 @@ Measured (prune_eg2_vocab.py): Urdu and our symptom text tokenize identically, s
 English and Roman Urdu: cosine 0.9999 on average. Text parameters 271M -> 212M.
 
     python build_text_encoder.py            # -> models/text/embeddinggemma-2-en-ur/
+    python build_text_encoder.py --out ../client/public/models/symptom-text-v1 --head models/text/symptom_head_v1.json
+                                            # the phone's copy (served by the PWA), with the text model as head.json
 """
 import argparse
 import copy
@@ -58,6 +60,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--revision", default="main")
+    ap.add_argument("--head", help="also copy this symptom-text model JSON into the folder as head.json (PWA)")
     a = ap.parse_args()
     import onnx
     from huggingface_hub import HfApi, hf_hub_download
@@ -91,6 +94,8 @@ def main():
                "prompt": PROMPT, "dim": 768, "note": "8-bit, English+Urdu vocabulary; see build_text_encoder.py"},
               open(out / "meta.json", "w", encoding="utf-8"), indent=1)
     shutil.rmtree(dl, ignore_errors=True)
+    if a.head:
+        shutil.copy(a.head, out / "head.json")
     # onnx writes the external-data file owner-only (0600); the service may run as another user (the Docker image
     # does), so make every file readable
     for f in os.listdir(out):

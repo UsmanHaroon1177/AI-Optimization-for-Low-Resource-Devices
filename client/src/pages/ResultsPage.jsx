@@ -35,6 +35,9 @@ async function loadLocalResult(localId) {
   const transcript = [r.transcript, r.text?.trim()].filter(Boolean).join('\n\n') || null;
   return {
     ...r.prediction,
+    // same fields as a server result (predictions.image_only_*) when the symptom text was used on the phone
+    image_only_condition: r.prediction.image_only?.top_condition ?? null,
+    image_only_confidence: r.prediction.image_only?.confidence_score ?? null,
     heatmap_url: r.heatmapBlob ? URL.createObjectURL(r.heatmapBlob) : null,
     transcript_id: r.audioBlob || r.text?.trim() ? 'local' : null,
     transcript_text: transcript,

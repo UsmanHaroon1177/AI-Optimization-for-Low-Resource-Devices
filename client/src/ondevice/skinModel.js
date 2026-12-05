@@ -119,5 +119,9 @@ export async function analyzeImage(file) {
       },
     },
     heatmap,
+    // for combining with the symptom text later (symptomFusion.js)
+    logits: logits.slice(0, meta.class_names.length),
+    guards,
+    classNames: meta.class_names,
   };
 }
