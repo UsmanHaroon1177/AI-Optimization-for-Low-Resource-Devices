@@ -118,17 +118,36 @@ On a fresh server all migrations (001 to 006) run automatically on first boot of
 
 ## Updating
 
+**Automatic.** Every push to `main` is deployed to the VM a few minutes after its CI passes. The Vercel app redeploys
+by itself as well. A timer on the VM (`deploy/autodeploy.sh`) checks `main` every 5 minutes and at boot, so a push made
+while the VM is deallocated is deployed when it starts. For each new commit it:
+
+1. backs up the database to `~/backups` (the last 10 are kept);
+2. pulls the code and the LFS files;
+3. applies the migrations in `server/migrations` that it has not applied before, in name order;
+4. builds the phone's symptom-text model if it is missing;
+5. rebuilds and restarts the containers, then waits until they are healthy.
+
+It never deploys a commit whose CI failed. If a deploy fails, the error is in the log and the next commit is tried. If
+the build is what failed, the old containers keep running.
+
 ```bash
-cd skinsense && git pull && git lfs pull && cd deploy && docker compose -f docker-compose.azure.yml up -d --build
+sudo bash deploy/autodeploy.sh install   # once per VM (done on the current one)
+sudo bash deploy/autodeploy.sh status    # deployed commit and the end of the log
+sudo bash deploy/autodeploy.sh run       # check now instead of waiting for the timer
+less /var/log/skinsense-autodeploy.log
 ```
 
-The Vercel app redeploys by itself on every push to `main`.
+Because migrations run automatically, a migration must never be edited after it is merged. Add a new numbered file
+instead. Each must also work with the API that is still running until the new one starts, so add columns and tables
+rather than renaming or dropping in the same release.
 
-A new migration is not applied to an existing database by itself. Apply it before starting the new API, e.g. 006
-(retraining consent, December 2026), which the API needs before it can store an uploaded photo:
+**By hand** (e.g. on a VM without the timer):
 
 ```bash
-docker compose -f docker-compose.azure.yml exec -T db psql -U skinsense -d skinsense < ../server/migrations/006_training_consent_and_retraining.sql
+cd skinsense && git pull && git lfs pull && cd deploy
+docker compose -f docker-compose.azure.yml exec -T db psql -U skinsense -d skinsense < ../server/migrations/<new migration>.sql
+docker compose -f docker-compose.azure.yml up -d --build
 ```
 
 Retraining batches (`documentation/RETRAINING.md`) are written to the `retraining` volume. To see what is waiting:
