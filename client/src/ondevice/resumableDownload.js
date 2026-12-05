@@ -67,7 +67,9 @@ export async function downloadFile({
   }
 
   const count = Math.ceil(size / CHUNK_BYTES);
-  const partKey = (i) => `${url}#part-${size}-${i}`;
+  // A query string, not a #fragment: Cache Storage ignores fragments when matching, so "#part-N" keys all collapse
+  // into one entry (every piece overwrote the last, and files over one piece were assembled from copies of it).
+  const partKey = (i) => `${url}${url.includes('?') ? '&' : '?'}skinsense-part=${size}-${i}`;
 
   for (let i = 0; i < count; i += 1) {
     const start = i * CHUNK_BYTES;

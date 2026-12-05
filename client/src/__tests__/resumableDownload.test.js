@@ -2,14 +2,15 @@
 import { describe, expect, test, vi } from 'vitest';
 import { CHUNK_BYTES, downloadAll, downloadFile, remoteSize } from '../ondevice/resumableDownload';
 
-// Minimal in-memory Cache Storage stand-in.
+// Minimal in-memory Cache Storage stand-in. Like the real one, it ignores the URL fragment (#...) when matching.
 function fakeCache() {
   const m = new Map();
+  const key = (k) => String(k).split('#')[0];
   return {
     m,
-    match: async (k) => (m.has(k) ? new Response(m.get(k)) : undefined),
-    put: async (k, res) => void m.set(k, await res.blob()),
-    delete: async (k) => m.delete(k),
+    match: async (k) => (m.has(key(k)) ? new Response(m.get(key(k))) : undefined),
+    put: async (k, res) => void m.set(key(k), await res.blob()),
+    delete: async (k) => m.delete(key(k)),
   };
 }
 
@@ -164,7 +165,7 @@ describe('resumable model download', () => {
 
   test('a changed file size does not reuse stale pieces', async () => {
     const partCache = fakeCache();
-    await partCache.put('u#part-999-0', new Response(new Uint8Array(10)));
+    await partCache.put('u?skinsense-part=999-0', new Response(new Uint8Array(10)));
     const server = fakeServer(SIZE);
     await downloadFile({ url: 'u', cacheKey: 'k', size: SIZE, modelCache: fakeCache(), partCache, onBytes() {}, fetchFn: server.fetchFn, wait: noWait });
     expect(server.calls).toHaveLength(3);
