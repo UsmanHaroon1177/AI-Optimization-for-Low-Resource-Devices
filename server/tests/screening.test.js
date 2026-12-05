@@ -552,6 +552,46 @@ describe('POST /api/screening/:caseId/device-result', () => {
     expect(img.headers['content-type']).toMatch(/image\/png/);
   });
 
+  it('SUCCESS: stores the photo-only result beside a prediction that used the symptom text on the phone', async () => {
+    db.query
+      .mockResolvedValueOnce({ rows: [{ case_id: CASE_ID, patient_id: 10 }] }) // ownership check
+      .mockResolvedValueOnce({ rows: [{ prediction_id: 78 }] }) // insert prediction
+      .mockResolvedValueOnce({ rows: [] }) // telemetry
+      .mockResolvedValueOnce({ rows: [] }); // update case
+    const fused = {
+      ...validPrediction, top_condition: 'Tinea', all_scores: { Tinea: 0.6, Eczema: 0.4 }, text_used: true,
+      image_only: { top_condition: 'Eczema', confidence_score: 0.59, status: 'classified', all_scores: { Eczema: 0.59, Tinea: 0.41 } },
+    };
+
+    const res = await request(app)
+      .post(`/api/screening/${CASE_ID}/device-result`)
+      .set('Authorization', `Bearer ${PATIENT_TOKEN}`)
+      .field('prediction', JSON.stringify(fused));
+
+    expect(res.status).toBe(200);
+    expect(res.body.text_used).toBe(true);
+    const insert = db.query.mock.calls.filter(([sql]) => sql.includes('INSERT INTO predictions')).pop();
+    expect(insert[1].slice(6, 9)).toEqual([true, 'Eczema', 0.59]);
+  });
+
+  it('EDGE: ignores a malformed photo-only result and stores a photo-only prediction', async () => {
+    db.query
+      .mockResolvedValueOnce({ rows: [{ case_id: CASE_ID, patient_id: 10 }] })
+      .mockResolvedValueOnce({ rows: [{ prediction_id: 79 }] })
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [] });
+    const bad = { ...validPrediction, text_used: true, image_only: { top_condition: 'Eczema', confidence_score: 7 } };
+
+    const res = await request(app)
+      .post(`/api/screening/${CASE_ID}/device-result`)
+      .set('Authorization', `Bearer ${PATIENT_TOKEN}`)
+      .field('prediction', JSON.stringify(bad));
+
+    expect(res.status).toBe(200);
+    const insert = db.query.mock.calls.filter(([sql]) => sql.includes('INSERT INTO predictions')).pop();
+    expect(insert[1].slice(6, 10)).toEqual([false, null, null, null]);
+  });
+
   it('ERROR: rejects a prediction that does not come from the on-device model', async () => {
     const res = await request(app)
       .post(`/api/screening/${CASE_ID}/device-result`)

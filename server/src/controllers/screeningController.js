@@ -428,6 +428,11 @@ async function submitDeviceResult(req, res) {
       throw err;
     }
 
+    // Symptom text combined on the phone: keep the photo-only result beside it, as for server screenings
+    const io = prediction.image_only;
+    const imageOnlyValid = prediction.text_used === true && validatePredictionShape(io) &&
+      Object.keys(io.all_scores).length <= MAX_SCORE_ENTRIES &&
+      Object.values(io.all_scores).every((v) => typeof v === 'number' && v >= 0 && v <= 1);
     const stored = {
       top_condition: prediction.top_condition.slice(0, 100),
       confidence_score: prediction.confidence_score,
@@ -435,6 +440,14 @@ async function submitDeviceResult(req, res) {
       heatmap_path: req.file ? `${DEVICE_HEATMAP_PREFIX}${req.file.filename}` : null,
       inference_time_ms: Math.max(0, Math.round(Number(prediction.inference_time_ms) || 0)),
       telemetry: prediction.telemetry && typeof prediction.telemetry === 'object' ? prediction.telemetry : {},
+      text_used: imageOnlyValid,
+      ...(imageOnlyValid && {
+        image_only: {
+          top_condition: io.top_condition.slice(0, 100),
+          confidence_score: io.confidence_score,
+          all_scores: io.all_scores,
+        },
+      }),
     };
     const modelVersion = prediction.model_version;
     const predictionId = await storePrediction(existingCase.case_id, stored, modelVersion);
