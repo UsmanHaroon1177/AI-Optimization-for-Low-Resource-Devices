@@ -87,6 +87,9 @@ cd skinsense && git lfs install && git lfs pull
 cd deploy && cp azure.env.example .env && chmod 600 .env
 nano .env     # DOMAIN=<from step 2>, ACME_EMAIL, CORS_ORIGIN (fill after step 5), and the secrets:
               #   POSTGRES_PASSWORD=$(openssl rand -hex 24)   JWT_SECRET=$(openssl rand -hex 32)
+# the phone's symptom-text model (~250 MB, trimmed from Google's ONNX export; not in Git), served by the edge from
+# client/public/models like the other on-device models
+docker build --target symptom-text-files --build-context inference=../inference   -o ../client/public/models/symptom-text-v1 ../client
 docker compose -f docker-compose.azure.yml up -d --build
 docker compose -f docker-compose.azure.yml ps        # wait for inference to show (healthy), a few minutes
 curl https://<DOMAIN>/api/health                      # should answer once the certificate is issued

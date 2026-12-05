@@ -1,5 +1,6 @@
 // Main-thread client for the symptom-text worker: one request at a time, worker closed afterwards (memory).
 import { SYMPTOM_TEXT_DIR, MODEL_CACHE } from './config';
+import { keepAwake } from './keepAwake';
 
 /** True when the text model is already on the phone (no download needed, works offline). */
 export async function symptomModelCached() {
@@ -14,6 +15,7 @@ export function symptomShift(text, onProgress) {
   return new Promise((resolve, reject) => {
     worker.onmessage = ({ data }) => {
       if (data.type === 'progress') {
+        keepAwake();
         onProgress?.(data.loaded, data.total);
       } else if (data.type === 'result') {
         resolve(data);

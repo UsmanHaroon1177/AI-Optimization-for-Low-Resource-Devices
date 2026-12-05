@@ -13,6 +13,11 @@ COPY --from=inference build_text_encoder.py ./
 COPY --from=inference models/text/eg2_en_ur_kept_ids.npy models/text/symptom_head_v1.json ./models/text/
 RUN python build_text_encoder.py --revision ${EG2_REVISION} --out /build/symptom-text-v1     --head models/text/symptom_head_v1.json
 
+# Just those files, for hosts that serve /models from a folder (deploy/AZURE.md, local `npm run dev`):
+#   docker build --target symptom-text-files --build-context inference=../inference #     -o public/models/symptom-text-v1 .
+FROM scratch AS symptom-text-files
+COPY --from=symptom-text /build/symptom-text-v1 /
+
 FROM node:22-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
