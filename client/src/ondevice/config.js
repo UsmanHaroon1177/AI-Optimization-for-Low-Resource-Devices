@@ -16,5 +16,9 @@ export const WHISPER_FILES = [
   'onnx/encoder_model_quantized.onnx',
   'onnx/decoder_model_merged_quantized.onnx',
 ];
+// English + Urdu EmbeddingGemma 2 text encoder and the symptom-text model (~250 MB; built at deploy time, not in Git).
+// Fetched in resumable pieces by symptomText.worker.js.
+export const SYMPTOM_TEXT_DIR = `${MODEL_BASE}/models/symptom-text-v1`;
+export const SYMPTOM_TEXT_FILES = ['meta.json', 'head.json', 'tokenizer.json', 'model_quantized.onnx', 'model_quantized.onnx_data'];
 export const ORT_WASM_PATH = '/ort/';
 export const MODEL_CACHE = 'skinsense-models-v1';

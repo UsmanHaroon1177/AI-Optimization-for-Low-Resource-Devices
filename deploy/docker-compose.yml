@@ -69,7 +69,11 @@ services:
     mem_limit: 512m
 
   web:
-    build: ../client
+    build:
+      context: ../client
+      # the phone's symptom-text encoder is built from inference/build_text_encoder.py (client/Dockerfile)
+      additional_contexts:
+        inference: ../inference
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN:-localhost}

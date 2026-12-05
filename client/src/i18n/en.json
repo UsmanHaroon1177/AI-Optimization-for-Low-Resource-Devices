@@ -103,7 +103,9 @@
     "loadingModel": "Preparing the on-device model…",
     "downloadingSpeech": "Downloading the speech model for offline use ({{pct}}%) — one time, about 330 MB",
     "transcribing": "Transcribing your voice note on this device…",
-    "savingOffline": "Saving…"
+    "savingOffline": "Saving…",
+    "readingSymptoms": "Reading your symptoms…",
+    "downloadingSymptoms": "Downloading the symptom model for offline use ({{pct}}%) — one time, about 250 MB"
   },
   "results": {
     "title": "Screening Results",

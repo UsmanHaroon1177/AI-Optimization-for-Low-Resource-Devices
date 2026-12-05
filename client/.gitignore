@@ -25,3 +25,6 @@ dist-ssr
 
 # ONNX Runtime wasm, copied from node_modules by vite.config.js
 public/ort/
+
+# Built by inference/build_text_encoder.py (and inside the web image), ~250 MB: never in Git
+public/models/symptom-text-v1/

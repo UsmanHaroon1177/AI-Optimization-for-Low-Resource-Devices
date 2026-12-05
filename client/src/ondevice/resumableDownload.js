@@ -67,7 +67,9 @@ export async function downloadFile({
   }
 
   const count = Math.ceil(size / CHUNK_BYTES);
-  const partKey = (i) => `${url}#part-${size}-${i}`;
+  // A query string, not a #fragment: Cache Storage ignores fragments when matching, so "#part-N" keys all collapse
+  // into one entry (every piece overwrote the last, and files over one piece were assembled from copies of it).
+  const partKey = (i) => `${url}${url.includes('?') ? '&' : '?'}skinsense-part=${size}-${i}`;
 
   for (let i = 0; i < count; i += 1) {
     const start = i * CHUNK_BYTES;
@@ -90,6 +92,13 @@ export async function downloadFile({
     })
   );
   for (let i = 0; i < count; i += 1) await partCache.delete(partKey(i));
+  await partCache.delete(url); // the single stale "#part-N" piece left by the old fragment keys, if any
+}
+
+/** True when the cached copy is known to be the wrong size (offline, or a file the server cannot size, counts as fine). */
+async function cachedCopyIsBroken(cached, url, fetchFn) {
+  const size = await remoteSize(url, fetchFn);
+  return size !== null && (await cached.blob()).size !== size;
 }
 
 /**
@@ -100,7 +109,12 @@ export async function downloadFile({
 export async function downloadAll(files, { modelCache, partCache, onProgress, fetchFn = fetch, wait = sleep }) {
   const sized = [];
   for (const f of files) {
-    if (await modelCache.match(f.cacheKey)) {
+    const cached = await modelCache.match(f.cacheKey);
+    // A copy assembled by the old fragment-keyed download is several copies of its first piece, so its size is wrong.
+    // Measure the bytes, not the stored Content-Length header (that was written with the right size), and re-download.
+    if (cached && (await cachedCopyIsBroken(cached, f.url, fetchFn))) {
+      await modelCache.delete(f.cacheKey);
+    } else if (cached) {
       sized.push({ ...f, size: 0, cached: true });
       continue;
     }

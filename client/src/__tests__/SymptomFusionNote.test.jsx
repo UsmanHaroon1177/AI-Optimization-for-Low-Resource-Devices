@@ -31,6 +31,13 @@ describe('SymptomFusionNote', () => {
     expect(screen.getByText('صرف تصویر کی بنیاد پر: Eczema (41%)')).toBeInTheDocument();
   });
 
+  it('SUCCESS: reads a result still on the phone (image_only object)', async () => {
+    await i18n.changeLanguage('en');
+    render(<SymptomFusionNote data={{ text_used: true, top_condition: 'Tinea',
+      image_only: { top_condition: 'Eczema', confidence_score: 0.59 } }} />);
+    expect(screen.getByText('Photo alone: Eczema (59%)')).toBeInTheDocument();
+  });
+
   it.each([
     ['no symptom text', { ...fused, text_used: false }],
     ['an older prediction without the fields', { top_condition: 'Eczema', confidence_score: 0.6 }],

@@ -7,6 +7,8 @@ import { LESION_IMAGE, URDU_AUDIO, signIn, startOnDeviceScreening } from './help
 test.use({
   permissions: ['microphone'],
   launchOptions: {
+    // test.use replaces the config's launchOptions, so keep E2E_BROWSER_PATH here (undefined = Playwright's choice)
+    executablePath: process.env.E2E_BROWSER_PATH,
     args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${URDU_AUDIO}`],
   },
 });

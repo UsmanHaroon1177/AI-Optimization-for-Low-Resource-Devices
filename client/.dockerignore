@@ -7,3 +7,5 @@ coverage
 *.log
 Dockerfile
 .dockerignore
+# built inside the image (Dockerfile stage symptom-text), not copied from a local build
+public/models/symptom-text-v1

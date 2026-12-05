@@ -32,6 +32,9 @@ const STEPS = ['upload', 'voice', 'analysis'];
 const loadSkin = () => import('../ondevice/skinModel');
 const loadAsrClient = () => import('../ondevice/asr');
 const loadOutbox = () => import('../ondevice/outbox');
+const loadSymptomText = () => Promise.all([
+  import('../ondevice/symptomText'), import('../ondevice/symptomFusion'), import('../ondevice/symptomTextCore'),
+]);
 const isNetworkError = (err) => !err?.response;
 
 export default function ScreeningPage() {
@@ -164,6 +167,31 @@ export default function ScreeningPage() {
     }
   }
 
+  // The symptom text shifts the phone's prediction like it does on the server (same encoder, same text model). The text
+  // model (~250 MB) downloads the first time it is needed; offline without it, the result stays photo-only.
+  async function withSymptomText(analysis, transcript, typed) {
+    const [{ symptomShift, symptomModelCached }, { fusePrediction }, { combineSymptomText }] = await loadSymptomText();
+    const text = combineSymptomText(transcript, typed);
+    if (!text || !analysis.logits) return analysis.prediction;
+    try {
+      if (!navigator.onLine && !(await symptomModelCached())) return analysis.prediction;
+      setProgressText(t('screening.readingSymptoms'));
+      const res = await symptomShift(text, (loaded, total) => {
+        setProgressText(t('screening.downloadingSymptoms', { pct: Math.round((100 * loaded) / total) }));
+      });
+      if (JSON.stringify(res.classes) !== JSON.stringify(analysis.classNames)) return analysis.prediction;
+      const fused = fusePrediction(analysis.prediction, analysis.logits, res.shift, analysis.guards, analysis.classNames);
+      fused.telemetry = { ...fused.telemetry, text_encode_ms: res.ms, symptom_text_model: res.version };
+      return fused;
+    } catch (err) {
+      // e.g. not enough memory or storage for the text model: keep the photo-only result
+      console.warn('On-device symptom text failed, keeping the photo-only result:', err);
+      return analysis.prediction;
+    } finally {
+      setProgressText('');
+    }
+  }
+
   // On-device path: transcribe on the phone, keep the screening in the outbox, upload it now if we can.
   async function finishOnDevice(skipVoice) {
     setStep(2);
@@ -178,6 +206,7 @@ export default function ScreeningPage() {
         console.warn('On-device transcription failed, leaving it to the server:', err);
       }
     }
+    const prediction = await withSymptomText(deviceAnalysis, transcript, skipVoice ? '' : textInput);
     setProgressText(t('screening.savingOffline'));
     const outbox = await loadOutbox();
     const record = {
@@ -188,7 +217,7 @@ export default function ScreeningPage() {
       transcript,
       language: voiceLang,
       text: skipVoice ? '' : textInput,
-      prediction: deviceAnalysis.prediction,
+      prediction,
       heatmapBlob: deviceAnalysis.heatmap,
     };
     const localId = await outbox.saveScreening(record);
