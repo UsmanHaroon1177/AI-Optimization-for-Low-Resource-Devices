@@ -26,6 +26,8 @@ test('a photo that is not a skin lesion is rejected on the device', async ({ pag
 
 test('a lesion photo is screened on the device and saved to the account', async ({ page }) => {
   test.skip(!LESION_IMAGE, 'no local lesion photo (set E2E_LESION_IMAGE)');
+  const workers = [];
+  page.on('worker', (w) => workers.push(w.url()));
   await startOnDeviceScreening(page, LESION_IMAGE);
   await expect(page.getByText('Describe Your Symptoms')).toBeVisible();
   await page.locator('textarea').fill('mujhe khujli ho rahi hai');
@@ -37,6 +39,8 @@ test('a lesion photo is screened on the device and saved to the account', async 
   const heatmap = page.locator('img[alt="Grad-CAM Heatmap"]');
   await expect(heatmap).toBeVisible();
   expect(await heatmap.evaluate((img) => img.naturalWidth)).toBe(320);
+  // No voice note, so Whisper (well over 1 GB once loaded) must never have been started.
+  expect(workers.filter((u) => /asr\.worker/.test(u))).toEqual([]);
 });
 
 test('symptoms entered on the phone change the on-device result and both results are saved', async ({ page }) => {

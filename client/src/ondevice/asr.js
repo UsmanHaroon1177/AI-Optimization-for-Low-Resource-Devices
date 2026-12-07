@@ -40,6 +40,19 @@ export function onAsrProgress(fn) {
 
 export const loadAsr = () => call({ type: 'load' });
 
+/**
+ * Closes the Whisper worker so the memory it holds (well over 1 GB once loaded, far more than its 330 MB of files) is
+ * given back before the next model loads. The files stay cached, so the next voice note loads it again from disk.
+ * Safe to call at any time; pending calls are rejected.
+ */
+export function releaseAsr() {
+  if (!worker) return;
+  worker.terminate();
+  worker = null;
+  for (const p of pending.values()) p.reject(new Error('Speech model released'));
+  pending.clear();
+}
+
 /** @param {Float32Array} audio 16 kHz mono PCM */
 export async function transcribeOnDevice(audio) {
   const copy = audio.slice();
