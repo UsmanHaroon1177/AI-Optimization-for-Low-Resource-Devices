@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useScreening } from '../hooks/useScreening';
@@ -36,6 +36,8 @@ const loadSymptomText = () => Promise.all([
   import('../ondevice/symptomText'), import('../ondevice/symptomFusion'), import('../ondevice/symptomTextCore'),
 ]);
 const isNetworkError = (err) => !err?.response;
+// Closes the Whisper worker if one is running (no-op otherwise); its files stay cached for the next voice note.
+const releaseSpeechModel = () => loadAsrClient().then((m) => m.releaseAsr()).catch(() => {});
 
 export default function ScreeningPage() {
   const { t } = useTranslation();
@@ -69,6 +71,11 @@ export default function ScreeningPage() {
   const [caseId, setCaseId] = useState(null);
   const [modePref, setModePref] = useState(getModePreference);
   const onDevice = shouldRunOnDevice(modePref);
+
+  // Leaving the page gives Whisper's memory back too (it may be loaded by a recording that was never analysed).
+  useEffect(() => () => {
+    releaseSpeechModel();
+  }, []);
   const [deviceAnalysis, setDeviceAnalysis] = useState(null);
   const [deviceBusy, setDeviceBusy] = useState(false);
   const [deviceError, setDeviceError] = useState(null); // { code, msg }
@@ -144,6 +151,12 @@ export default function ScreeningPage() {
     if (file) handleImageSelect(file);
   }
 
+  // Load Whisper while the user is recording (only people who record a voice note pay for it).
+  function startVoice() {
+    startRecording();
+    if (onDevice) loadAsrClient().then((m) => m.loadAsr()).catch(() => {});
+  }
+
   async function goToVoice() {
     if (!imageFile) return;
     setDeviceError(null);
@@ -153,7 +166,8 @@ export default function ScreeningPage() {
       setDeviceBusy(false);
       if (!analysis) return;
       setDeviceAnalysis(analysis);
-      loadAsrClient().then((m) => m.loadAsr()).catch(() => {}); // warm Whisper while the user records
+      // Whisper is not loaded here: it needs well over 1 GB once loaded, and many people never record a voice note.
+      // It starts loading when recording starts (startVoice).
       setStep(1);
       return;
     }
@@ -206,6 +220,8 @@ export default function ScreeningPage() {
         console.warn('On-device transcription failed, leaving it to the server:', err);
       }
     }
+    // Give Whisper's memory back before the symptom-text model loads, so the two are never in memory together.
+    await releaseSpeechModel();
     const prediction = await withSymptomText(deviceAnalysis, transcript, skipVoice ? '' : textInput);
     setProgressText(t('screening.savingOffline'));
     const outbox = await loadOutbox();
@@ -444,7 +460,7 @@ export default function ScreeningPage() {
 
           <div className="flex flex-col items-center gap-5 py-8 border-y border-line">
             <button
-              onClick={isRecording ? stopRecording : startRecording}
+              onClick={isRecording ? stopRecording : startVoice}
               aria-pressed={isRecording}
               aria-label={isRecording ? t('screening.voiceStop') : t('screening.voiceRecord')}
               className={`relative w-24 h-24 rounded-pill flex items-center justify-center cursor-pointer border-none transition-colors ${

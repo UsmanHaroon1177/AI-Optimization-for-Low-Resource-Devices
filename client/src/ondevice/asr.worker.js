@@ -68,7 +68,10 @@ function load() {
         pipeline('automatic-speech-recognition', WHISPER_MODEL_ID, {
           dtype: 'q8',
           device: 'wasm',
-          progress_callback,
+          // Files already in Cache Storage (the usual case): no progress callback, so transformers.js reads each file
+          // in one go instead of streaming it in small pieces into a buffer, which leaves a whole file's worth of
+          // pieces for the garbage collector on top of the copy it keeps.
+          ...(prefetched ? {} : { progress_callback }),
         })
       )
       .catch((err) => {
