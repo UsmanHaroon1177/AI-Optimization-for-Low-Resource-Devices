@@ -7,12 +7,14 @@
 //
 //   node memory/measure-memory.mjs --runs 3            photo + typed symptoms (no voice note)
 //   node memory/measure-memory.mjs --runs 3 --voice    also records a voice note (needs E2E_AUDIO, a WAV file)
+//   node memory/measure-memory.mjs --cold              one measured run on an empty profile: a first screening that
+//                                                       downloads every model while it runs
 //
 // Each run reuses one browser profile (memory/.profile), so the models are downloaded by the first, unmeasured
 // warm-up run and loaded from Cache Storage after that, as on a phone that has used the app before.
 import { chromium, devices } from '@playwright/test';
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LESION_IMAGE, TEST_USER, URDU_AUDIO } from '../tests/helpers.js';
@@ -24,6 +26,7 @@ const arg = (name, dflt) => {
 };
 const RUNS = Number(arg('runs', 3));
 const VOICE = Boolean(arg('voice', false));
+const COLD = Boolean(arg('cold', false));
 const BASE = 'http://localhost:4173';
 const PROFILE = path.join(HERE, '.profile');
 const BROWSER = process.env.MEMORY_BROWSER_PATH || undefined;
@@ -34,6 +37,7 @@ if (!LESION_IMAGE) throw new Error('No lesion photo: set E2E_LESION_IMAGE');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+let whisperCachedAfter = null;
 async function screening(marks) {
   const mark = (name) => marks.push({ name, ms: Date.now() });
   const ctx = await chromium.launchPersistentContext(PROFILE, {
@@ -50,7 +54,7 @@ async function screening(marks) {
   try {
     mark('launched');
     await page.goto(`${BASE}/login`);
-    const login = await page.evaluate(async (u) => {
+    const signIn = () => page.evaluate(async (u) => {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -62,6 +66,13 @@ async function screening(marks) {
       sessionStorage.setItem('ss_user', JSON.stringify(body.user));
       return null;
     }, TEST_USER);
+    let login = await signIn();
+    if (login === 'login 429') {
+      // the API allows a few logins per 2 minutes (server/src/middleware/rateLimiter.js); wait it out once
+      console.log('login rate-limited, waiting 2 minutes ...');
+      await sleep(125_000);
+      login = await signIn();
+    }
     if (login) throw new Error(login);
     await page.goto(`${BASE}/screening`);
     await page.getByRole('button', { name: /This phone/ }).click();
@@ -86,6 +97,16 @@ async function screening(marks) {
     mark('result');
     await sleep(5000);
     mark('end');
+    // Is Whisper on the phone for a later offline voice note? (downloaded in the background after Next)
+    whisperCachedAfter = await page.evaluate(async () => {
+      const t0 = performance.now();
+      const key = '/models/whisper-small-ur-v1/onnx/decoder_model_merged_quantized.onnx';
+      while (performance.now() - t0 < 240_000) {
+        for (const name of await caches.keys()) if (await (await caches.open(name)).match(key)) return Math.round((performance.now() - t0) / 1000);
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+      return null;
+    });
   } finally {
     await ctx.close();
   }
@@ -118,11 +139,16 @@ async function measured(label) {
     sampler.kill();
     await sleep(500);
   }
-  return { label, ...summarise(csv, marks), fallbacks: failures };
+  return { label, ...summarise(csv, marks), whisper_cached_s_after_end: whisperCachedAfter, fallbacks: failures };
 }
 
-console.log('warm-up run (downloads the models; not measured) ...');
-await screening([]);
-for (let i = 1; i <= RUNS; i += 1) {
-  console.log(JSON.stringify(await measured(`${VOICE ? 'voice' : 'text'}_${i}`)));
+if (COLD) {
+  rmSync(PROFILE, { recursive: true, force: true });
+  console.log(JSON.stringify(await measured(`cold_${VOICE ? 'voice' : 'text'}`)));
+} else {
+  console.log('warm-up run (downloads the models; not measured) ...');
+  await screening([]);
+  for (let i = 1; i <= RUNS; i += 1) {
+    console.log(JSON.stringify(await measured(`${VOICE ? 'voice' : 'text'}_${i}`)));
+  }
 }

@@ -17,7 +17,7 @@ test('a voice note is transcribed on the device @slow', async ({ page }) => {
   test.skip(!LESION_IMAGE || !fs.existsSync(URDU_AUDIO), 'needs a local lesion photo and E2E_AUDIO (Urdu WAV)');
   test.setTimeout(600_000);
   await signIn(page);
-  // Whisper's worker: started by the recording (not before), and closed again before the result.
+  // Whisper's workers (the download after Next, the model for the voice note) are all closed again before the result.
   const asrWorkers = [];
   page.on('worker', (w) => {
     if (!/asr\.worker/.test(w.url())) return;
@@ -27,7 +27,6 @@ test('a voice note is transcribed on the device @slow', async ({ page }) => {
   });
   await startOnDeviceScreening(page, LESION_IMAGE);
   await expect(page.getByText('Describe Your Symptoms')).toBeVisible();
-  expect(asrWorkers).toHaveLength(0);
 
   await page.getByRole('button', { name: /Start Recording/ }).click();
   await page.waitForTimeout(6000);
