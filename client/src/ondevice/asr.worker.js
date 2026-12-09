@@ -25,7 +25,18 @@ const fileUrl = (file) => `${WHISPER_MODEL_ROOT.replace(/\/$/, '')}/${WHISPER_MO
 // connection lost) continues instead of restarting, and report one combined progress figure. Best effort: when Cache
 // Storage or Range requests are unavailable, transformers.js downloads the files itself as before.
 let prefetched = false;
-async function prefetch() {
+let prefetchPromise = null;
+// One download at a time: a voice note that starts while the background download (type 'prefetch') is running waits
+// for the same download instead of starting a second one. A failed attempt can be retried by the next call.
+function prefetch() {
+  if (!prefetchPromise) {
+    prefetchPromise = downloadFiles().finally(() => {
+      if (!prefetched) prefetchPromise = null;
+    });
+  }
+  return prefetchPromise;
+}
+async function downloadFiles() {
   if (typeof caches === 'undefined') return;
   try {
     navigator.storage?.persist?.().catch(() => {});
@@ -85,7 +96,11 @@ function load() {
 self.onmessage = async ({ data }) => {
   const { id, type } = data;
   try {
-    if (type === 'load') {
+    if (type === 'prefetch') {
+      // Store the files only: little memory, unlike loading the model (see asr.js prefetchAsr)
+      await prefetch();
+      self.postMessage({ id, type: 'prefetched', cached: prefetched });
+    } else if (type === 'load') {
       await load();
       self.postMessage({ id, type: 'loaded', device: 'wasm' });
     } else if (type === 'transcribe') {

@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useScreening } from '../hooks/useScreening';
@@ -18,11 +18,11 @@ import {
   Loader2,
   AlertCircle,
   Check,
-  ImagePlus,
   X,
   Type,
 } from 'lucide-react';
 import SymptomPrompts from '../components/screening/SymptomPrompts';
+import PhotoPicker from '../components/screening/PhotoPicker';
 import ConsentDialog from '../components/common/ConsentDialog';
 import { useTrainingConsent } from '../hooks/useTrainingConsent';
 
@@ -36,8 +36,9 @@ const loadSymptomText = () => Promise.all([
   import('../ondevice/symptomText'), import('../ondevice/symptomFusion'), import('../ondevice/symptomTextCore'),
 ]);
 const isNetworkError = (err) => !err?.response;
-// Closes the Whisper worker if one is running (no-op otherwise); its files stay cached for the next voice note.
-const releaseSpeechModel = () => loadAsrClient().then((m) => m.releaseAsr()).catch(() => {});
+// Closes the Whisper worker if the model was loaded (no-op otherwise); its files stay cached for the next voice note. A
+// worker that is only downloading the files is left to finish (little memory) and closes itself.
+const releaseSpeechModel = () => loadAsrClient().then((m) => m.releaseAsrModel()).catch(() => {});
 
 export default function ScreeningPage() {
   const { t } = useTranslation();
@@ -80,7 +81,6 @@ export default function ScreeningPage() {
   const [deviceBusy, setDeviceBusy] = useState(false);
   const [deviceError, setDeviceError] = useState(null); // { code, msg }
   const [progressText, setProgressText] = useState('');
-  const fileInputRef = useRef(null);
   // Asked once, before the first photo is sent; true only if the patient agreed to retraining use.
   const consent = useTrainingConsent();
   const trainingConsent = consent.granted === true;
@@ -145,12 +145,6 @@ export default function ScreeningPage() {
     [setError]
   );
 
-  function handleDrop(e) {
-    e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (file) handleImageSelect(file);
-  }
-
   // Load Whisper while the user is recording (only people who record a voice note pay for it).
   function startVoice() {
     startRecording();
@@ -167,7 +161,9 @@ export default function ScreeningPage() {
       if (!analysis) return;
       setDeviceAnalysis(analysis);
       // Whisper is not loaded here: it needs well over 1 GB once loaded, and many people never record a voice note.
-      // It starts loading when recording starts (startVoice).
+      // It starts loading when recording starts (startVoice). Its files are downloaded now, though (little memory), so a
+      // voice note recorded later with no signal can still be transcribed on the phone.
+      if (navigator.onLine) loadAsrClient().then((m) => m.prefetchAsr()).catch(() => {});
       setStep(1);
       return;
     }
@@ -384,19 +380,7 @@ export default function ScreeningPage() {
           <p className="text-body text-ink-600 mb-6 mt-1">{t('screening.uploadDesc')}</p>
 
           {!imagePreview ? (
-            <div
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && fileInputRef.current?.click()}
-              className="border-2 border-dashed border-line-strong rounded-panel p-12 text-center cursor-pointer hover:border-brand-600 hover:bg-wash transition-colors"
-            >
-              <ImagePlus size={30} className="text-ink-500 mx-auto mb-3" />
-              <p className="text-body font-semibold text-ink-800 m-0">{t('screening.dragDrop')}</p>
-              <p className="text-meta text-ink-500 mt-2 mb-0">{t('screening.requirements')}</p>
-            </div>
+            <PhotoPicker onSelect={handleImageSelect} />
           ) : (
             <div className="space-y-4">
               <div className="relative rounded-frame overflow-hidden bg-wash border border-line-strong">
@@ -421,15 +405,6 @@ export default function ScreeningPage() {
               </div>
             </div>
           )}
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/jpeg,image/png"
-            capture="environment"
-            className="hidden"
-            onChange={(e) => e.target.files[0] && handleImageSelect(e.target.files[0])}
-          />
 
           {imageErrors.length > 0 && (
             <div className="notice notice-critical mt-4">

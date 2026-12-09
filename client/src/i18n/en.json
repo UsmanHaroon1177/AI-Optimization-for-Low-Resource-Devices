@@ -77,7 +77,7 @@
     "step3": "Analysis",
     "uploadTitle": "Capture or Upload Skin Image",
     "uploadDesc": "Take a clear photo of the affected skin area or upload an existing image.",
-    "uploadBtn": "Upload Image",
+    "uploadBtn": "Choose a Saved Photo",
     "captureBtn": "Take Photo",
     "dragDrop": "Drag and drop an image here, or click to browse",
     "requirements": "JPEG or PNG, minimum 200×200 pixels, clear lighting",

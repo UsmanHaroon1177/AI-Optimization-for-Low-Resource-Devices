@@ -11,7 +11,7 @@ Whisper now loads only when a voice note is recorded, and it is closed before th
 | Photo + typed or tapped symptoms (no voice note) | 2,191 / 3,025 / 2,916 MB | **1,016 / 1,014 / 1,004 MB** | 1,561 / 1,569 / 2,328 MB | **390 / 387 / 384 MB** |
 | Photo + voice note + typed symptoms | 2,364 / 2,319 / 2,855 MB | 2,046 / 2,298 / 3,516 MB | 1,291 / 1,299 / 1,288 MB | **459 / 456 / 647 MB** |
 
-Three runs each, before = `main` at ca7e1e6, after = this change. The analysis takes the same time as before (about 1.5 s without a voice note, 5–6 s with one).
+Three runs each, before = `main` at ca7e1e6, after = this change (#13). Analysis time without a voice note is unchanged (about 1.5 s). With a voice note it went from 5.1 / 5.1 / 6.2 s to 6.3 / 6.0 / 6.3 s, about 0.7 s slower in typical runs: Whisper now starts loading when recording starts instead of on **Next**, so it can still be loading when **Run Analysis** is tapped.
 
 **Not fixed:** loading Whisper itself still briefly needs 1.2 to 3.5 GB (section 5), so screenings with a voice note still peak about where they did.
 
@@ -39,7 +39,8 @@ A full Chrome binary also counts its GPU and utility processes, so its figures r
 | Change | Where | Why |
 |---|---|---|
 | Whisper no longer loads after **Next** | `pages/ScreeningPage.jsx` (`goToVoice`) | It needs well over 1 GB once loaded, and many people never record a voice note |
-| Whisper starts loading when recording starts | `ScreeningPage.jsx` (`startVoice`) | Only people who record pay for it, and it is still warm by the time they tap **Run Analysis** |
+| Whisper starts loading when recording starts | `ScreeningPage.jsx` (`startVoice`) | Only people who record pay for it, and it is usually loaded by the time they tap **Run Analysis** |
+| Whisper's files are downloaded after **Next**, without loading the model (added after #13, section 7) | `ScreeningPage.jsx` (`goToVoice`), `ondevice/asr.js` (`prefetchAsr`), `asr.worker.js` (`prefetch` message) | So a voice note recorded later with no signal is still transcribed on the phone. Storing the files takes little memory; the worker closes when the download ends, unless a voice note needs the model by then |
 | Whisper's worker is closed before the symptom-text model loads | `ondevice/asr.js` (`releaseAsr`), `finishOnDevice` | The two models are never in memory together. The files stay in Cache Storage, so the next voice note loads from disk, not the network |
 | Whisper's worker is closed when leaving the screening page | `ScreeningPage.jsx` (unmount effect) | A recording that was never analysed no longer leaves the model in memory |
 | Cached Whisper files are read in one go | `ondevice/asr.worker.js` | With a progress callback, transformers.js streams each file in small pieces into a buffer, leaving a whole file's worth of pieces for the garbage collector. Files already downloaded have no progress to report |
@@ -48,9 +49,9 @@ The symptom-text worker was already closed after every use (`ondevice/symptomTex
 
 ## 4. Tests
 
-- `client/src/__tests__/asrRelease.test.js` (6 tests): the worker is closed; the next voice note starts a fresh one; a waiting call is rejected instead of hanging; releasing twice, or with nothing loaded, is safe; a late reply from a closed worker cannot answer a newer call.
-- `e2e/tests/ondevice.spec.js`: a screening without a voice note never starts the Whisper worker.
-- `e2e/tests/whisper.spec.js`: no Whisper worker before recording; after the result, every Whisper worker has been closed.
+- `client/src/__tests__/asrRelease.test.js` (11 tests): the worker is closed; the next voice note starts a fresh one; a waiting call is rejected instead of hanging; releasing twice, or with nothing loaded, is safe; a late reply from a closed worker cannot answer a newer call. The file download asks the worker for the files only and closes it afterwards, unless a voice note or transcription started meanwhile; leaving the page during the download rejects it.
+- `e2e/tests/ondevice.spec.js`: without a voice note, every Whisper worker (the file download) is closed by the time the result shows.
+- `e2e/tests/whisper.spec.js`: with a voice note, it is transcribed on the device and every Whisper worker is closed by the time the result shows.
 
 ## 5. Still open: loading Whisper
 
@@ -69,6 +70,28 @@ So the spikes are copies of the model files in JavaScript memory that the garbag
 1. Build the encoder and decoder sessions one after the other, dropping each file's bytes before the next.
 2. Hand ONNX Runtime the files without a JavaScript copy, if the browser build supports it.
 3. Measure on a real 3–4 GB phone. Mobile Chrome may collect garbage sooner, or end the tab instead.
+
+## 7. Follow-up: Whisper's files are downloaded again, without loading the model
+
+**Problem found in QA after #13.** Before #13, the first on-device screening loaded Whisper on **Next**, which also downloaded and cached its files. #13 stopped that load, and with it the download. So someone who had only screened by photo and text, and later recorded a voice note with no signal, got no on-device transcription. The audio still went to the server later.
+
+**Change.**
+- After **Next** (when online), a worker downloads Whisper's files into Cache Storage, in resumable pieces, without loading the model.
+- When a voice note starts during that download, the model load waits for the same download instead of starting a second one.
+- At **Run Analysis** and when the screening page closes, Whisper is released only if the model was loaded. A download-only worker carries on in the background (little memory) and closes itself when done. On a slow phone connection the download can take minutes. Without this, it would be cut off at every screening.
+
+**Measured.** Full Chrome build (`MEMORY_BROWSER_PATH`), photo + typed symptoms, `main` at ed81aec (#13) vs this change. "Whisper cached" is checked in Cache Storage after the run:
+
+| | Peak | Held after the result | Analysis | Whisper cached |
+|---|---|---|---|---|
+| First screening (empty profile), before | 1,603 / 1,576 MB | 707 / 635 MB | 3.6 / 3.5 s | **no** |
+| First screening (empty profile), after | 1,587 / 1,594 MB | 649 / 699 MB | 4.9 / 4.5 s | **yes**, by the end of the screening |
+| Models cached, before | 1,941 / 1,981 / 1,219 MB | 1,300 / 601 / 594 MB | 2.4 / 2.2 / 1.9 s | no |
+| Models cached, after | 1,205 / 1,282 / 1,163 MB | 576 / 565 / 532 MB | 2.0 / 2.2 / 2.1 s | yes |
+
+- **Memory:** the download adds no measurable memory. The before runs vary widely; two of them peaked near 1.9 GB, which looks like garbage-collection timing. That variation is not an effect of this change.
+- **First screening:** about 1 s slower, because the 330 MB download runs alongside the symptom-text model's first download. Later screenings are unaffected.
+- **Download speed:** these runs download from `localhost`, so the download finished within the screening. On a phone it runs on in the background.
 
 ## 6. Related
 
