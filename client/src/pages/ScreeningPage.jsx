@@ -36,8 +36,9 @@ const loadSymptomText = () => Promise.all([
   import('../ondevice/symptomText'), import('../ondevice/symptomFusion'), import('../ondevice/symptomTextCore'),
 ]);
 const isNetworkError = (err) => !err?.response;
-// Closes the Whisper worker if one is running (no-op otherwise); its files stay cached for the next voice note.
-const releaseSpeechModel = () => loadAsrClient().then((m) => m.releaseAsr()).catch(() => {});
+// Closes the Whisper worker if the model was loaded (no-op otherwise); its files stay cached for the next voice note. A
+// worker that is only downloading the files is left to finish (little memory) and closes itself.
+const releaseSpeechModel = () => loadAsrClient().then((m) => m.releaseAsrModel()).catch(() => {});
 
 export default function ScreeningPage() {
   const { t } = useTranslation();
@@ -167,7 +168,9 @@ export default function ScreeningPage() {
       if (!analysis) return;
       setDeviceAnalysis(analysis);
       // Whisper is not loaded here: it needs well over 1 GB once loaded, and many people never record a voice note.
-      // It starts loading when recording starts (startVoice).
+      // It starts loading when recording starts (startVoice). Its files are downloaded now, though (little memory), so a
+      // voice note recorded later with no signal can still be transcribed on the phone.
+      if (navigator.onLine) loadAsrClient().then((m) => m.prefetchAsr()).catch(() => {});
       setStep(1);
       return;
     }
