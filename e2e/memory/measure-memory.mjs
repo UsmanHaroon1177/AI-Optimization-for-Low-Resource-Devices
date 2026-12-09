@@ -78,7 +78,7 @@ async function screening(marks) {
     await page.getByRole('button', { name: /This phone/ }).click();
     await sleep(2000);
     mark('idle');
-    await page.locator('input[type=file]').setInputFiles(LESION_IMAGE);
+    await page.getByTestId('photo-gallery-input').setInputFiles(LESION_IMAGE);
     await page.getByText(/Image ready/).waitFor();
     await page.getByRole('button', { name: /^Next/ }).click();
     mark('next');

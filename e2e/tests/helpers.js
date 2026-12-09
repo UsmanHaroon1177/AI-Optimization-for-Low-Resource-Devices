@@ -53,6 +53,6 @@ export async function signIn(page) {
 export async function startOnDeviceScreening(page, imagePath) {
   await page.goto('/screening');
   await page.getByRole('button', { name: /This phone/ }).click();
-  await page.locator('input[type=file]').setInputFiles(imagePath);
+  await page.getByTestId('photo-gallery-input').setInputFiles(imagePath);
   await page.getByRole('button', { name: /^Next/ }).click();
 }
